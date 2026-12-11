@@ -46,11 +46,11 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
 
-      # Node 22 ships npm 10, which predates trusted publishing and provenance
-      # refinements. Pinned to a major on purpose: `npm@latest` means a publish
-      # can change behaviour on a morning nobody touched the repo.
+      # Trusted publishing needs npm >= 11.5.1; npm 12 is the current GA line.
+      # Pinned to a major on purpose: `npm@latest` means a publish can change
+      # behaviour on a morning nobody touched the repo.
       - name: Upgrade npm
-        run: npm install -g npm@11
+        run: npm install -g npm@12
 
       - name: Install
         run: npm ci
@@ -111,16 +111,21 @@ jobs:
       - name: Pack (report what will ship)
         run: npm run pack:check
 
-      - name: Publish
+      # No token. npm detects the OIDC environment from id-token: write and
+      # authenticates as the trusted publisher configured for this repo and
+      # workflow. A long-lived 2FA-bypass token is being retired for direct
+      # publishing (expected January 2027), so it is not used here at all.
+      - name: Publish (trusted publishing)
         if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
         run: npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      # Trusted publishing (no long-lived token) is configured on npmjs.com after
-      # the first manual publish: package → Settings → Trusted publisher →
-      # GitHub Actions, repository The-Sovereign-Protocol/bobquantum, this
-      # workflow file. Once enabled, delete NPM_TOKEN above.
+      # One-time setup, after the first manual publish:
+      #   npmjs.com → package → Settings → Trusted publisher → GitHub Actions
+      #   Organization/user: The-Sovereign-Protocol
+      #   Repository: bobquantum
+      #   Workflow filename: bobquantum-publish.yml
+      #   Allowed actions: tick "npm publish" — publishers created after
+      #   3 Sep 2026 default to `npm stage publish` only.
 
       - name: Verify what landed
         if: ${{ !inputs.dry_run }}

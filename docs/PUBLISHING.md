@@ -8,7 +8,7 @@ Exact commands, in order, for the first publish and for every release after it. 
 
 ## 0. Preconditions
 
-- Node **22+**, npm **10+** (`node -v && npm -v`)
+- Node **22.14+**, npm **12** (`node -v && npm -v`) — trusted publishing requires npm ≥ 11.5.1 and Node ≥ 22.14
 - An npm account with **2FA enabled** — required to publish a public package
 - Push access to `The-Sovereign-Protocol/bobquantum` (the `repository` field points there)
 - The repository root **is** the package root — there is no subdirectory to `cd` into
@@ -70,16 +70,17 @@ npm login --auth-type=web
 npm whoami            # must print your username
 ```
 
-If you are on a box without a browser, create a **granular access token** on npmjs.com with:
+> **Do not build on a 2FA-bypass token.** As of npm 12 (July 2026), granular access tokens configured to bypass 2FA are being retired: they already cannot perform sensitive account and package management, and **they are expected to lose direct publishing around January 2027**. Their publishing surface shrinks to staging a release that a human then approves with 2FA.
+>
+> The durable paths are the two below: an interactive publish (this section), or trusted publishing over OIDC from CI (see the end of this document). Neither needs a long-lived token.
 
-- **Packages and scopes:** read and write, scoped to `bobquantum`
-- **We recommend:** enable "Bypass 2FA" for this token, otherwise `npm publish` needs an OTP every time
-- **Expiry:** short — 7 days for a one-off publish
+Interactive login is unaffected by that change — a human with 2FA is exactly what npm wants.
 
-Then:
+If you genuinely have no browser on the machine, use a short-lived token **only for this one publish**, and expect it to stop publishing when the change lands:
 
 ```bash
-npm config set //registry.npmjs.org/:_authToken=<TOKEN>   # or export NODE_AUTH_TOKEN=<TOKEN>
+export NODE_AUTH_TOKEN=<token>   # expires in hours; do not write it to disk
+npm whoami
 ```
 
 Do not commit a token, do not paste one into this repository, and `npm logout` afterwards if the machine is shared.
@@ -213,13 +214,19 @@ A stable version is the only one that may touch `latest`; the workflow enforces 
 
 `.github/workflows/bobquantum-publish.yml` publishes from GitHub Actions and attaches a provenance attestation linking the tarball to this commit — the strongest signal available for a crypto library, and it means the publish token never touches a laptop.
 
-One-time setup:
+**The workflow uses trusted publishing only — there is no `NPM_TOKEN` secret, and you should not create one.** npm detects the OIDC environment from the workflow's `id-token: write` permission and authenticates as the trusted publisher you register for this repository.
 
-1. On npmjs.com → **Access Tokens** → *Granular* → package `bobquantum`, **Read and write**, **Bypass 2FA**, 30-day expiry.
-2. In GitHub → **Settings → Secrets and variables → Actions** → new secret `NPM_TOKEN`.
-3. GitHub → **Actions → Publish bobquantum → Run workflow** → choose `alpha`.
+One-time setup, **after** the first manual publish (a trusted publisher can only be attached to a package that exists):
 
-After the first publish you can drop the token entirely with **Trusted Publishing**: npmjs.com → package → *Settings → Trusted publisher* → GitHub Actions, repository `The-Sovereign-Protocol/bobquantum`, workflow `bobquantum-publish.yml`. Then delete `NPM_TOKEN` and the workflow publishes on OIDC alone (it upgrades the npm CLI for this — Node 22 ships npm 10, which predates trusted publishing).
+1. npmjs.com → your package → **Settings → Trusted publisher → GitHub Actions**
+   - **Organization or user:** `The-Sovereign-Protocol`
+   - **Repository:** `bobquantum`
+   - **Workflow filename:** `bobquantum-publish.yml`
+   - **Environment name:** leave empty (the workflow does not use one)
+   - **Allowed actions:** tick **`npm publish`**. Publishers created after 3 Sep 2026 default to *staged publish only*; without this box the workflow can stage a release but not publish it.
+2. GitHub → **Actions → Publish bobquantum → Run workflow** → choose `alpha`. No secret to add.
+
+If you would rather have a human approve every release, leave `npm publish` unticked and use **staged publishing**: CI stages the release, and you approve it on npmjs.com with 2FA. That is the closest thing npm has to "upload it on the website", and it is the direction the 2FA-bypass deprecation is pushing everyone.
 
 The workflow refuses to:
 
@@ -232,6 +239,7 @@ The workflow refuses to:
 ## What must never happen
 
 - A prerelease on `latest`.
+- A long-lived 2FA-bypass token used to publish — it is being switched off, and it is the single most valuable thing in this repo to steal.
 - `--access restricted` on a public package (it is public by `publishConfig`).
 - Publishing a tarball whose `dist/` predates `src/` — `prepublishOnly` rebuilds, so do not use `--ignore-scripts`.
 - A token in a commit, a screenshot, or a chat message.
