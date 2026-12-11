@@ -314,6 +314,31 @@ A version that is already staged cannot be published again as a direct publish, 
 re-run of the workflow fails with a message saying so. That is not a second problem;
 it is the same one waiting for approval.
 
+### `E404` on the publish PUT means the OIDC identity is not recognised
+
+Observed 2026-12-11 while publishing `0.2.0-alpha.3` over OIDC:
+
+```
+npm notice publish Signed provenance statement with source and build information from GitHub Actions
+npm error code E404
+npm error 404 Not Found - PUT https://registry.npmjs.org/bobquantum - Not found
+```
+
+Provenance signing succeeding proves the OIDC token was minted; the `404` is the registry
+saying that token has no publish rights on this package. It is almost always the trusted
+publisher record not matching the run. Check, in this order:
+
+| Field | Must be exactly |
+|---|---|
+| Organization or user | `The-Sovereign-Protocol` |
+| Repository | `bobquantum` |
+| Workflow filename | `bobquantum-publish.yml` — **the filename only**, not `.github/workflows/bobquantum-publish.yml` |
+| Environment name | empty — the workflow declares no `environment:` |
+| Allowed actions | **npm publish** ticked (and **Allow npm dist-tag** for the alias) |
+
+A record that only allows *staged publish* also produces a failed direct publish, though
+usually with a staging message rather than a bare `404`.
+
 ### If the first CI publish fails
 
 The workflow now runs a **Check registry auth** step before packing, so the failure names itself:
