@@ -379,4 +379,4 @@ MIT © BobQuantum contributors. See [LICENSE](./LICENSE) and [SECURITY.md](./SEC
 
 ---
 
-**Looking for partnership** · [Haystack](https://fariztiger.github.io/haystack/) — the maintainer's build log, and an open call for one partner on one project, built in the open. Solana-first, chain-agnostic friendly.
+[Looking for partnership](https://fariztiger.github.io/haystack/)
