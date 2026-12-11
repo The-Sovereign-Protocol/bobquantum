@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The token publish path no longer relies on `export NODE_AUTH_TOKEN`, which npm
+  only reads through an `.npmrc` interpolation that the OIDC prep step removes.
+  With no credential to send, a valid token looked revoked. The workflow now
+  writes it with `npm config set //registry.npmjs.org/:_authToken`.
+- `Check registry auth` prints npm's own error, so "never read" and "rejected"
+  are no longer the same message.
+
+### Added
+- The publish workflow prints the OIDC claims npm receives (`aud`, `repository`,
+  `repository_owner`, `job_workflow_ref`, `environment`, `ref`), since npm reports
+  every trusted-publisher mismatch as `package not found`.
+
 ## 0.2.0-alpha.4
 
 Documentation-only release; no code, no wire format, no API change.
@@ -13,7 +28,6 @@ It does three jobs at once:
 - gives the trusted publisher its first successful publish, which is what
   validates the configuration (npm keeps it "pending validation" until then).
 
-### Changed
 
 - Footer carries the two links worth having there: the partnership call, and
   **Lifeline** — the reference app that shares this package's scheme codes and

@@ -346,10 +346,22 @@ The workflow now runs a **Check registry auth** step before packing, so the fail
 | Step says | Meaning | Fix |
 |---|---|---|
 | `No NPM_TOKEN secret reached this job, and bobquantum does not exist` | The secret is not visible to the job | Add it at **Settings → Secrets and variables → Actions → Repository secrets**, named exactly `NPM_TOKEN`. Environment secrets and *Variables* are not visible here. |
-| `The registry rejected NPM_TOKEN` | The token is invalid, expired, or lacks rights | Regenerate: granular token, **All packages: read and write**, **Bypass 2FA** on, future expiry. |
-| `NPM_TOKEN is present (N characters)` then no errors | Token works | Let the Publish step run. |
+| `npm could not authenticate with NPM_TOKEN` | npm either never read the credential or the registry refused it — the two are different problems with the same exit code | The notice line above it carries npm's own words. `ENEEDAUTH` means no credential reached npm at all, which is a wiring fault, not a token fault. `E401`/`E403` means the token itself is wrong: regenerate it as granular, **All packages: read and write**, **Bypass 2FA** on, future expiry. |
+| `NPM_TOKEN is present (N characters)` then `Authenticated as: …` | Token works | Let the Publish step run. |
 
-Note that a token of the wrong type still *exists*, so this check distinguishes "not delivered" from "delivered but rejected" — the two failures look identical in a bare exit code.
+**`export NODE_AUTH_TOKEN` is not a credential.** npm only ever sees that variable
+through a `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` line in `.npmrc`,
+and the OIDC prep step deletes exactly that line — with an empty variable it
+breaks OIDC. So on the token path the workflow writes the credential where npm
+actually reads it:
+
+```bash
+npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+```
+
+Omitting that makes a perfectly good token look revoked, because npm had nothing
+to send. This cost a release cycle to find; the check now prints npm's own error
+so the next person does not repeat it.
 
 ---
 
