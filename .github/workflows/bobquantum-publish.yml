@@ -1,23 +1,29 @@
 name: Publish bobquantum
 
 # Two ways in, both deliberate:
-#   - push a `v*` tag          → publishes that version under the dist-tag it deserves
-#                                 (prerelease → alpha, stable → latest)
+#   - push a `v*` tag          → publishes that version
 #   - run this workflow by hand → publishes the version in package.json, tag of your choice
 #
-# It never publishes on a branch push, never puts a prerelease on `latest`, and
-# never publishes without a green test suite. See docs/PUBLISHING.md.
+# Releases go to `latest`, prerelease or not, because that is the tag npm's own
+# install box (`npm i bobquantum`) resolves and the tag npmjs.com renders the
+# README from. Prereleases are additionally mirrored onto `alpha` for installs
+# that already pin it. It never publishes on a branch push and never publishes
+# without a green test suite. See docs/PUBLISHING.md 6.1.
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "npm dist-tag (alpha/beta/next; latest only for a stable version)"
+        description: "npm dist-tag. latest is the default and what 'npm i bobquantum' resolves."
         type: choice
-        options: [alpha, beta, next, latest]
-        default: alpha
+        options: [latest, alpha, beta, next]
+        default: latest
       dry_run:
         description: "Dry run (pack and verify, publish nothing)"
+        type: boolean
+        default: false
+      bootstrap_token:
+        description: "Use the NPM_TOKEN secret instead of OIDC (only for a first release, before a trusted publisher can exist)"
         type: boolean
         default: false
   push:
@@ -69,27 +75,17 @@ jobs:
           fi
           echo "publishing $version"
 
-      # One place decides the dist-tag, so the safety check and the publish
-      # command cannot disagree.
+      # One place decides the dist-tag, so the publish command and everything
+      # downstream agree. Default is `latest`: a package whose install box
+      # resolves to nothing is a package nobody installs (docs/PUBLISHING.md 6.1).
       - name: Resolve dist-tag
         id: dist
         run: |
           version="$(node -p "require('./package.json').version")"
           tag="${{ inputs.tag }}"
           if [ -z "$tag" ]; then
-            case "$version" in
-              *-*) tag=alpha ;;   # prerelease: never latest
-              *)   tag=latest ;;
-            esac
+            tag=latest
           fi
-          case "$version" in
-            *-*)
-              if [ "$tag" = "latest" ]; then
-                echo "::error::$version is a prerelease; publishing it to latest would ship it to everyone who typed 'npm i bobquantum'"
-                exit 1
-              fi
-              ;;
-          esac
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "dist-tag: $tag"
@@ -113,18 +109,26 @@ jobs:
       - name: Check registry auth
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          USE_TOKEN: ${{ inputs.bootstrap_token }}
         run: |
-          if [ -n "${NPM_TOKEN}" ]; then
+          # OIDC is the default. A leftover NPM_TOKEN secret must not silently win:
+          # a stage-only token turns a publish into a staged release that waits
+          # for a human, which looks like a failure.
+          if [ "${USE_TOKEN}" = "true" ]; then
+            if [ -z "${NPM_TOKEN}" ]; then
+              echo "::error::bootstrap_token was requested but no NPM_TOKEN secret reached this job. Add it under Settings -> Secrets and variables -> Actions -> Repository secrets (not Environment secrets, not Variables), named exactly NPM_TOKEN."
+              exit 1
+            fi
             echo "NPM_TOKEN is present (${#NPM_TOKEN} characters)."
             export NODE_AUTH_TOKEN="${NPM_TOKEN}"
             if ! npm whoami; then
-              echo "::error::The registry rejected NPM_TOKEN. Check that it is a *granular* token with 'All packages: read and write', 'Bypass 2FA' enabled, and a future expiry."
+              echo "::error::The registry rejected NPM_TOKEN. Check that it is a granular token with 'All packages: read and write' and a future expiry."
               exit 1
             fi
           elif npm view bobquantum version >/dev/null 2>&1; then
-            echo "No token. The package exists, so OIDC trusted publishing will be used."
+            echo "Using OIDC trusted publishing; no token involved."
           else
-            echo "::error::No NPM_TOKEN secret reached this job, and bobquantum does not exist on the registry yet, so OIDC cannot be used. Add the secret under Settings -> Secrets and variables -> Actions -> **Repository secrets** (not Environment secrets, not Variables), named exactly NPM_TOKEN."
+            echo "::error::bobquantum is not on the registry yet, and a trusted publisher can only be attached to a package that exists. For a first release, re-run with bootstrap_token = true and an NPM_TOKEN secret."
             exit 1
           fi
 
@@ -142,10 +146,11 @@ jobs:
         if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          USE_TOKEN: ${{ inputs.bootstrap_token }}
         run: |
-          if [ -n "${NPM_TOKEN}" ]; then
+          if [ "${USE_TOKEN}" = "true" ] && [ -n "${NPM_TOKEN}" ]; then
             export NODE_AUTH_TOKEN="${NPM_TOKEN}"
-            echo "::warning::Publishing with the NPM_TOKEN secret (bootstrap). Delete it and configure a trusted publisher after this succeeds."
+            echo "::warning::Publishing with the NPM_TOKEN secret because bootstrap_token was set. A stage-only token will stage the release instead of publishing it."
           else
             echo "Publishing with OIDC trusted publishing."
           fi
@@ -224,38 +229,28 @@ jobs:
           fi
           echo "::notice::${TAG} -> ${VERSION}"
 
-      # A new package gets a `latest` tag from the registry even when the first
-      # version is a prerelease -- that is how the first run of this workflow
-      # ended up serving an alpha to everyone who typed `npm i bobquantum`.
-      # If that happens, take `latest` back off. Installs then fail loudly with
-      # "no matching version" instead of quietly installing an alpha.
-      - name: Keep prereleases off 'latest'
-        if: ${{ always() && !inputs.dry_run }}
+      # `npm i bobquantum@alpha` is in two released READMEs and on the site, so a
+      # release should answer to both tags. `latest` is set by the publish itself;
+      # the alias is a dist-tag write, which is a separate permission -- if it is
+      # missing the release is still installable, only the alias lags.
+      - name: Mirror the release onto 'alpha'
+        if: ${{ !inputs.dry_run && steps.dist.outputs.tag == 'latest' }}
         env:
           VERSION: ${{ steps.dist.outputs.version }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          USE_TOKEN: ${{ inputs.bootstrap_token }}
         run: |
-          case "$VERSION" in
-            *-*) ;;
-            *) exit 0 ;;
-          esac
-          if [ -n "${NPM_TOKEN}" ]; then
+          if [ "${USE_TOKEN}" = "true" ] && [ -n "${NPM_TOKEN}" ]; then
             export NODE_AUTH_TOKEN="${NPM_TOKEN}"
           fi
-          latest="$(npm view bobquantum@latest version 2>/dev/null || true)"
-          case "$latest" in
-            "") echo "no latest tag -- prerelease-only package, nothing to do" ;;
-            *-*)
-              echo "'latest' points at prerelease ${latest}; removing it"
-              set +e
-              npm dist-tag rm bobquantum latest > tagrm.log 2>&1
-              code=$?
-              set -e
-              sed -n '1,6p' tagrm.log | sed 's/^/::notice::dist-tag: /'
-              if [ "${code}" -ne 0 ]; then
-                echo "::error::could not remove the 'latest' tag (exit ${code}). Deleting a tag needs the dist-tag permission: an OIDC trusted publisher with **Allow npm dist-tag** ticked, or a Read-and-write token (a stage-only token answers 403). See docs/PUBLISHING.md 6.1."
-              fi
-              ;;
-            *) echo "'latest' correctly points at stable ${latest}" ;;
-          esac
+          set +e
+          npm dist-tag add "bobquantum@${VERSION}" alpha > tagadd.log 2>&1
+          code=$?
+          set -e
+          sed -n '1,6p' tagadd.log | sed 's/^/::notice::dist-tag: /'
+          if [ "${code}" -ne 0 ]; then
+            echo "::warning::could not add the 'alpha' alias (exit ${code}). The release is live on 'latest'; only the alias is missing. Grant 'Allow npm dist-tag' to the trusted publisher to keep it in step (docs/PUBLISHING.md 6.1)."
+          else
+            echo "::notice::alpha -> ${VERSION} as well as latest"
+          fi
           npm dist-tag ls bobquantum || true

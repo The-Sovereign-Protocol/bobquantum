@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0-alpha.3
+
+Documentation and release-tooling change; no code, no wire format, no API change.
+
+The package previously published to the `alpha` tag only, on the theory that a
+prerelease must never sit on `latest`. That theory is wrong for this package, and it
+produced the worst possible outcome: npm's install box — which is generated from the
+package name and cannot be edited — prints `npm i bobquantum`, that command resolved to
+nothing, and npmjs.com renders the README of whatever `latest` points at, so the page
+kept showing an older release.
+
+### Changed
+
+- **`latest` follows the release line, prerelease or not.** `npm i bobquantum` installs
+  the current version. The version string already says `0.x` and `alpha`; a second tag
+  was never what communicated that.
+- **Prereleases also carry an `alpha` alias**, so `npm i bobquantum@alpha` keeps working
+  for anything that already pins it. The publish workflow mirrors the release onto both.
+- README, documentation site and runbook now lead with `npm i bobquantum`. The site's
+  nav chip, quick start and call to action all copy that command.
+- `package.json`: `publish:alpha` became `publish:release` (`--tag latest`), since the
+  name no longer described what it did.
+
 ## 0.2.0-alpha.2
 
 Documentation-only release. No code, no wire format, no API change — 0.2.0-alpha.1
@@ -12,9 +35,9 @@ other way than by publishing a version that contains the correction.
 ### Changed
 
 - **README leads with `npm i bobquantum@alpha` and says why.** The install box on
-  the npm page always prints `npm i bobquantum`, and this package carries no
-  `latest` tag until 1.0 — so that command resolves to nothing. Saying it plainly
-  beats letting people guess why the copy-paste failed.
+  the npm page always prints `npm i bobquantum`, and this package carried no
+  `latest` tag at the time — so that command resolved to nothing. Saying it plainly
+  beat letting people guess why the copy-paste failed. (Reversed in 0.2.0-alpha.3.)
 - README's npm badge is live, pinned to the `alpha` tag, since there is no
   `latest` for a default badge to resolve.
 - Documentation site: the quick start explains the same thing under the install
@@ -25,8 +48,8 @@ other way than by publishing a version that contains the correction.
 - **Publishing moved to trusted publishing (OIDC).** npm 12 retired the assumptions the old runbook was built on: 2FA-bypass granular tokens lose direct publishing around January 2027, and trusted publishers created after 3 Sep 2026 default to staged publishing only. The workflow no longer reads `NPM_TOKEN`; it authenticates over OIDC and requires `npm publish` to be ticked in the trusted-publisher config.
 - **Bootstrap publish path.** The workflow accepts an optional `NPM_TOKEN` for the single release that cannot use trusted publishing (the package does not exist yet), warns loudly when it does, and the runbook covers doing the whole first release from a phone browser.
 - **CI now tests under npm 12** on the Node 24 leg, so the install-time security defaults (`allowScripts` off) are exercised rather than assumed.
-- **The first publish succeeded and exposed two gaps, both now closed.** (1) The registry gives the first version of a brand-new package a `latest` tag even when it is published with `--tag alpha`, so `npm i bobquantum` briefly resolved to an alpha; a new **Keep prereleases off 'latest'** step removes that tag after any prerelease publish. (2) `Verify what landed` failed on a run that published fine — it slept 5 s and then exited 1 when the registry had not caught up; it now polls for up to a minute and asserts the tag points at the version just published, instead of printing whatever it finds.
-- **The publish workflow now says when a release was staged.** npm 12 can accept an `npm publish`, exit 0, and leave the version in a staging area for a maintainer's 2FA approval. The step used to look identical to a real publish; it now surfaces npm's own explanation as annotations, warns explicitly when staging happened, and the verifier distinguishes "staged, waiting for approval" from "landed but the tag is wrong". Tag hygiene runs even on red runs, since a failed publish is exactly when a stray `latest` needs clearing.
+- **The first publish succeeded and exposed two gaps, both now closed.** (1) The registry gives the first version of a brand-new package a `latest` tag even when it is published with `--tag alpha`, so `npm i bobquantum` briefly resolved to an alpha. (The step added then removed the tag again; 0.2.0-alpha.3 reverses that decision — see above.) (2) `Verify what landed` failed on a run that published fine — it slept 5 s and then exited 1 when the registry had not caught up; it now polls for up to a minute and asserts the tag points at the version just published, instead of printing whatever it finds.
+- **The publish workflow now says when a release was staged.** npm 12 can accept an `npm publish`, exit 0, and leave the version in a staging area for a maintainer's 2FA approval. The step used to look identical to a real publish; it now surfaces npm's own explanation as annotations, warns explicitly when staging happened, and the verifier distinguishes "staged, waiting for approval" from "landed but the tag is wrong". The alias step runs after a successful verification and warns rather than fails when the credential cannot write tags.
 - **Tag removal needs a permission publishing does not grant.** Removing `latest` with the bootstrap token answers `403` on the dist-tag endpoint: a *stage only* token can publish by staging but cannot edit tags. The runbook now documents the two browser-only ways to grant it — OIDC with **Allow npm dist-tag**, or a Read-and-write token — and notes that npmjs.com renders the README of the version `latest` points at, so tag state decides what the package page shows.
 - **`.github/workflows/npm-dist-tags.yml`** — manual workflow to list or delete a dist-tag, so tag surgery does not require a terminal (relevant when the maintainer only has a phone).
 
