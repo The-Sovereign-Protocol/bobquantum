@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-alpha.5
+
+Documentation-only, and the release that turns trusted publishing back on.
 
 ### Fixed
 - The token publish path no longer relies on `export NODE_AUTH_TOKEN`, which npm
@@ -13,7 +15,11 @@
 ### Added
 - The publish workflow prints the OIDC claims npm receives (`aud`, `repository`,
   `repository_owner`, `job_workflow_ref`, `environment`, `ref`), since npm reports
-  every trusted-publisher mismatch as `package not found`.
+  every trusted-publisher mismatch as `package not found`, and probes the token
+  exchange so the record can be checked without publishing anything.
+- The trusted-publisher record matches again: its Organization field has to carry
+  GitHub's canonical casing, `The-Sovereign-Protocol`, because the registry
+  compares it against the OIDC `repository_owner` claim.
 
 ## 0.2.0-alpha.4
 
