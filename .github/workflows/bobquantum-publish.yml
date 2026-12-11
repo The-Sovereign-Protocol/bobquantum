@@ -49,7 +49,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
           cache: npm
 
       # Trusted publishing needs npm >= 11.5.1; npm 12 is the current GA line.
@@ -57,6 +56,22 @@ jobs:
       # behaviour on a morning nobody touched the repo.
       - name: Upgrade npm
         run: npm install -g npm@12
+
+      # `registry-url` on setup-node writes `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`
+      # into .npmrc. In an OIDC run nothing sets that variable, so the line is an
+      # *empty credential* -- and npm presents it instead of performing the
+      # trusted-publisher exchange. That is what these were:
+      #   npm error 404 Not Found - PUT https://registry.npmjs.org/bobquantum
+      #   npm error 401 Unable to authenticate, your authentication token seems to be invalid
+      # Trusted publishing needs an .npmrc with no auth entry at all.
+      - name: Leave .npmrc empty for OIDC
+        run: |
+          npm config delete //registry.npmjs.org/:_authToken || true
+          npm config delete always-auth || true
+          npm config set registry https://registry.npmjs.org/
+          cfg="${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+          echo "--- ${cfg} (values masked) ---"
+          if [ -f "${cfg}" ]; then sed -E 's/(_authToken=).*/\1***/' "${cfg}"; else echo "(no .npmrc)"; fi
 
       - name: Install
         run: npm ci
