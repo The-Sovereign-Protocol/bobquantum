@@ -34,6 +34,13 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
 
+      # npm 12 is the current GA line and turns dependency lifecycle scripts
+      # off by default. Test against it explicitly rather than discovering the
+      # break when a runner image updates.
+      - name: Use npm 12
+        if: matrix.node == '24'
+        run: npm install -g npm@12
+
       - run: npm ci
 
       - name: Type-check, build and test

@@ -350,6 +350,8 @@ Scheme codes and account layout are shared with the Lifeline reference app: code
 
 The package is **ESM-only** and Node **≥ 20.19**; there is no CommonJS build.
 
+It ships **no install scripts** — nothing runs on `npm install`, which is also why it is unaffected by npm 12's install-time security defaults (`allowScripts` off). The suite is run against npm 12 in CI.
+
 ---
 
 ## What this is not

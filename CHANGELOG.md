@@ -2,6 +2,9 @@
 
 ## Unreleased — repository, docs and release tooling
 
+- **Publishing moved to trusted publishing (OIDC).** npm 12 retired the assumptions the old runbook was built on: 2FA-bypass granular tokens lose direct publishing around January 2027, and trusted publishers created after 3 Sep 2026 default to staged publishing only. The workflow no longer reads `NPM_TOKEN`; it authenticates over OIDC and requires `npm publish` to be ticked in the trusted-publisher config.
+- **CI now tests under npm 12** on the Node 24 leg, so the install-time security defaults (`allowScripts` off) are exercised rather than assumed.
+
 Not part of the published tarball; listed so the repository's own history is legible.
 
 - **Pre-publish audit** of the uploaded archive, recorded in [`docs/AUDIT.md`](docs/AUDIT.md): build, 141 tests, type surface, packed tarball, consumer install, size claims, secret hygiene.
