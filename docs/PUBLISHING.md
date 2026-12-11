@@ -211,6 +211,36 @@ npm dist-tag ls bobquantum      # alpha only
 The publish workflow now runs a **Keep prereleases off 'latest'** step after every
 publish, so this cannot silently come back on a future first-release of a new name.
 
+### The package page renders the `latest` version
+
+npmjs.com shows the README of whatever version `latest` points at — not the newest
+one. While `latest` sat on `0.2.0-alpha.1`, the page kept rendering alpha.1's README,
+which is why the Install section shipped in alpha.2 was invisible there. Fixing the tag
+fixes what the page displays.
+
+### Why the bootstrap token cannot delete the tag
+
+Removing a dist-tag is a **separate permission** from publishing. A granular token
+issued as *Read and write (stage only)* — which is what npm now steers CI toward —
+publishes by staging, and answers `403 Forbidden` on the tag endpoint. Observed here on
+2026-12-11, from the `npm-dist-tags` workflow:
+
+```
+npm error code E403
+npm error 403 Forbidden - DELETE https://registry.npmjs.org/-/package/bobquantum/dist-tags/latest
+```
+
+There is no dist-tag editor on npmjs.com; the CLI and OIDC are the only interfaces. So
+the permission has to be granted, either way, in the browser:
+
+| Route | Steps | Notes |
+|---|---|---|
+| **Trusted publisher** (recommended) | package → **Settings → Trusted publishing → GitHub Actions**, workflow `bobquantum-publish.yml`, tick **npm publish** *and* **Allow npm dist-tag** | OIDC tag operations need npm CLI ≥ 12.2.0; the workflow pins `npm@12`. Delete `NPM_TOKEN` afterwards so the job actually uses OIDC. |
+| **Full-write token** | new granular token with **Read and write** (not *stage only*), saved over `NPM_TOKEN` | Works immediately, keeps a long-lived secret — the thing this repo is trying to get rid of. |
+
+A trusted-publisher configuration must complete a successful publish within two days of
+being created or it expires, so create it when the next release is close.
+
 Two other facts about the published package, so nobody has to rediscover them:
 
 - `0.0.0-stage` appears in the version list. It is npm's staging placeholder, created
