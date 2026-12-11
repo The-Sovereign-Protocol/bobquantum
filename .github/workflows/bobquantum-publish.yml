@@ -149,7 +149,30 @@ jobs:
           else
             echo "Publishing with OIDC trusted publishing."
           fi
-          npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
+
+          # npm 12 may stage a release instead of delivering it: the publish
+          # exits 0, the version waits in the staging area, and a maintainer
+          # approves it with 2FA. That is a choice by npm, not a bug here, but
+          # it is invisible unless the step says so -- so capture the output and
+          # surface the lines that explain it as annotations. Run logs live on a
+          # blob store; annotations are readable everywhere.
+          set +e
+          npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance 2>&1 | tee publish.log
+          code="${PIPESTATUS[0]}"
+          set -e
+
+          grep -iE 'stag(e|ed|ing)|approv|E_STAGE|already exists|EOTP|ENEEDAUTH|E40[389]|E403' publish.log \
+            | head -6 | sed 's/^/::notice::npm: /' || true
+
+          if [ "${code}" -ne 0 ]; then
+            echo "::error::npm publish exited ${code} -- the notice lines above name the reason"
+            exit "${code}"
+          fi
+          echo "npm publish exited 0"
+
+          if grep -qiE 'stag(e|ed|ing)' publish.log; then
+            echo "::warning::This release was STAGED, not published. A maintainer must approve it: npmjs.com -> Staged Packages -> Approve (2FA). Nothing is live until then."
+          fi
 
       # One-time setup, after the first publish:
       #   npmjs.com → package → Settings → Trusted publisher → GitHub Actions
@@ -191,7 +214,12 @@ jobs:
             process.stdout.write(tags[process.argv[2]] || "")
           ' "$tags" "$TAG")"
           if [ "$got" != "$VERSION" ]; then
-            echo "::error::expected dist-tag '${TAG}' to point at ${VERSION}, but it points at '${got:-nothing}'"
+            if npm view "bobquantum@${VERSION}" version >/dev/null 2>&1; then
+              echo "::error::${VERSION} is on the registry, but dist-tag '${TAG}' points at '${got:-nothing}'"
+            else
+              echo "::warning::${VERSION} never reached the registry. If the Publish step reported a staged release, it is waiting for a maintainer's 2FA approval: npmjs.com -> Staged Packages -> Approve."
+              echo "::error::${VERSION} is staged, not live -- nothing is broken, but nothing is published either"
+            fi
             exit 1
           fi
           echo "::notice::${TAG} -> ${VERSION}"
@@ -202,7 +230,7 @@ jobs:
       # If that happens, take `latest` back off. Installs then fail loudly with
       # "no matching version" instead of quietly installing an alpha.
       - name: Keep prereleases off 'latest'
-        if: ${{ !inputs.dry_run }}
+        if: ${{ always() && !inputs.dry_run }}
         env:
           VERSION: ${{ steps.dist.outputs.version }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

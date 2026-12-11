@@ -246,6 +246,33 @@ Everything below is doable in a mobile browser. It uses a token **once**, becaus
 
 The workflow warns in the run log when it is using the bootstrap token, so a leftover secret is visible rather than silent. 2FA-bypass tokens are being switched off for direct publishing around January 2027 — this path exists for exactly one release.
 
+### Releases may be staged, and that is expected
+
+npm 12 can take an `npm publish` and put the version into a **staging area** instead of
+the registry. The step exits 0, nothing is installable, and a maintainer approves the
+release with 2FA. This is npm's policy for CI publishing, and it becomes the only path
+as 2FA-bypass tokens are retired in January 2027 — so it is worth recognising rather
+than debugging.
+
+What it looks like here:
+
+- `Publish` exits 0 and prints `::warning::This release was STAGED, not published`
+- `Verify what landed` fails with `<version> is staged, not live`. That failure is
+  correct: a verifier that calls a staged release published is lying to you.
+- the release needs one person with a 2FA device:
+
+  1. **npmjs.com → account settings → Staged Packages**
+  2. check the version, the dist-tag it will publish under, and the SHASUM
+  3. **Approve** (or **Add to batch → Approve**) and complete the 2FA challenge
+
+The dist-tag is settled when the version is staged: approving a release staged with
+`--tag alpha` puts it on `alpha`, and the tag cannot be changed afterwards. Staging the
+wrong tag means **Reject**, then publish again.
+
+A version that is already staged cannot be published again as a direct publish, so a
+re-run of the workflow fails with a message saying so. That is not a second problem;
+it is the same one waiting for approval.
+
 ### If the first CI publish fails
 
 The workflow now runs a **Check registry auth** step before packing, so the failure names itself:
