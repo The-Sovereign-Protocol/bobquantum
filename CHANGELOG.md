@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0-alpha.4
+
+Documentation-only release; no code, no wire format, no API change.
+
+It does three jobs at once:
+
+- carries the partnership footer into the README **that npm publishes**, since
+  npmjs.com renders the README out of the tarball rather than from GitHub;
+- corrects the alpha-alias sentence shipped in alpha.3, which claimed `@alpha`
+  tracked the same version while the tag still pointed one release back;
+- gives the trusted publisher its first successful publish, which is what
+  validates the configuration (npm keeps it "pending validation" until then).
+
 ## 0.2.0-alpha.3
 
 Documentation and release-tooling change; no code, no wire format, no API change.
