@@ -197,11 +197,17 @@ jobs:
           code="$(curl -sS -o /tmp/exchange.json -w '%{http_code}' -X POST \
             -H "Authorization: Bearer ${tok}" -H 'Content-Type: application/json' \
             https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/bobquantum)"
-          if [ "${code}" = "200" ]; then
-            echo "::notice::oidc-exchange: HTTP 200 -- the trusted publisher matches these claims; a publish from this workflow will authenticate."
-          else
-            echo "::warning::oidc-exchange: HTTP ${code} -- $(head -c 300 /tmp/exchange.json)"
-          fi
+          # Never print the body on success: it carries a short-lived publish
+          # token. On failure print only the message field, which is all npm
+          # says anyway ("OIDC token exchange error - package not found").
+          case "${code}" in
+            2*)
+              echo "::notice::oidc-exchange: HTTP ${code} -- the trusted publisher matches these claims; a publish from this workflow will authenticate."
+              ;;
+            *)
+              echo "::warning::oidc-exchange: HTTP ${code} -- $(jq -r '.message // .error // "no message"' /tmp/exchange.json 2>/dev/null | head -c 200)"
+              ;;
+          esac
 
       - name: Publish
         if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
