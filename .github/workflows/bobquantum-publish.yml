@@ -135,11 +135,17 @@ jobs:
               exit 1
             fi
             echo "NPM_TOKEN is present (${#NPM_TOKEN} characters)."
-            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
-            if ! npm whoami; then
-              echo "::error::The registry rejected NPM_TOKEN. Check that it is a granular token with 'All packages: read and write' and a future expiry."
+            # `export NODE_AUTH_TOKEN` is not a credential: npm only ever sees it
+            # through an `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`
+            # line in .npmrc, and the step above removes that line on purpose.
+            # Write the credential where npm actually reads it.
+            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}"
+            if ! who="$(npm whoami 2>&1)"; then
+              echo "::notice::npm whoami said: ${who}"
+              echo "::error::npm could not authenticate with NPM_TOKEN. Either the token was revoked or expired (regenerate it), or it is scoped without this package. See the notice line for npm's own words."
               exit 1
             fi
+            echo "Authenticated as: ${who}" 
           elif npm view bobquantum version >/dev/null 2>&1; then
             echo "Using OIDC trusted publishing; no token involved."
           else
@@ -190,7 +196,7 @@ jobs:
           USE_TOKEN: ${{ inputs.bootstrap_token }}
         run: |
           if [ "${USE_TOKEN}" = "true" ] && [ -n "${NPM_TOKEN}" ]; then
-            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}"
             echo "::warning::Publishing with the NPM_TOKEN secret because bootstrap_token was set. A stage-only token will stage the release instead of publishing it."
           else
             echo "Publishing with OIDC trusted publishing."
@@ -291,7 +297,7 @@ jobs:
           USE_TOKEN: ${{ inputs.bootstrap_token }}
         run: |
           if [ "${USE_TOKEN}" = "true" ] && [ -n "${NPM_TOKEN}" ]; then
-            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+            npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}"
           fi
           set +e
           # npm's OIDC exchange never throws -- it fails silently and the command
