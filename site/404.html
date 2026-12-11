@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — BobQuantum</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ---- 404: lost in space, with Bob adrift ---------------------------- */
+  html, body { min-height: 100%; }
+  body.notfound { overflow-x: hidden; }
+
+  .void {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+  }
+
+  /* deep field behind everything */
+  .void-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 55% 45% at 72% 42%, rgba(24, 92, 84, 0.30), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 18% 78%, rgba(247, 182, 44, 0.10), transparent 72%),
+      radial-gradient(ellipse 120% 90% at 50% 0%, #0a0f16 0%, #05070a 58%, #030407 100%);
+  }
+
+  .starfield {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .star { fill: #dfe8f4; animation: twinkle 6s ease-in-out infinite alternate; }
+  .star.gold { fill: #f7c766; }
+  .star.teal { fill: #7fe3c4; }
+  @keyframes twinkle {
+    0%   { opacity: .12; }
+    55%  { opacity: .95; }
+    100% { opacity: .30; }
+  }
+
+  .notfound-head { padding: 22px 0 0; }
+  .notfound-head .brand { opacity: .92; }
+
+  .stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    align-items: center;
+    gap: clamp(16px, 4vw, 56px);
+    padding: clamp(18px, 5vh, 56px) 0 clamp(28px, 6vh, 64px);
+  }
+
+  .copy { position: relative; z-index: 2; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::after {
+    content: "";
+    height: 1px;
+    width: 74px;
+    background: linear-gradient(90deg, rgba(247, 182, 44, .8), transparent);
+  }
+
+  .code-404 {
+    margin: 0;
+    font-size: clamp(5.5rem, 15vw, 12rem);
+    font-weight: 800;
+    line-height: .84;
+    letter-spacing: -.055em;
+    background: linear-gradient(175deg, #fff6e2 6%, var(--gold-2) 34%, var(--gold) 62%, var(--gold-deep) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 18px 42px rgba(247, 182, 44, .22));
+    animation: settle 1.1s var(--ease) both;
+  }
+  @keyframes settle {
+    from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(6px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
+  }
+
+  .copy h2 {
+    margin: 22px 0 10px;
+    font-size: clamp(1.18rem, 2.1vw, 1.5rem);
+    font-weight: 620;
+    letter-spacing: -.01em;
+  }
+  .copy p {
+    margin: 0 0 8px;
+    color: var(--muted);
+    max-width: 46ch;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 26px 0 0; align-items: center; }
+  .note { font-size: .84rem; color: var(--muted-2); margin-top: 22px; }
+  .note a { color: var(--muted); border-bottom: 1px solid rgba(255, 255, 255, .16); }
+  .note a:hover { color: var(--text); border-color: var(--gold); }
+
+  /* Bob, dissolving out of the hero art — masked, never a rectangle */
+  .bob-wrap {
+    position: relative;
+    justify-self: center;
+    width: min(430px, 74vw);
+    aspect-ratio: 1 / 1.02;
+    animation: drift 11s ease-in-out infinite alternate;
+  }
+  .bob-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 22% 10% 6%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(24, 122, 112, .30), transparent 66%);
+    filter: blur(26px);
+    z-index: -1;
+  }
+  .bob {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: radial-gradient(circle at 52% 44%, #000 40%, rgba(0,0,0,.55) 58%, transparent 76%);
+    mask-image: radial-gradient(circle at 52% 44%, #000 40%, rgba(0,0,0,.55) 58%, transparent 76%);
+  }
+  /* crop scales with the box, so the framing is identical at every width:
+     head and chest of Bob, 1200px art -> 279.07% of a 430px box */
+  .bob img {
+    position: absolute;
+    width: 279.07%;
+    max-width: none;
+    height: auto;
+    left: -150.23%;
+    top: -1.86%;
+  }
+  @keyframes drift {
+    from { transform: translateY(-8px) rotate(-1.1deg); }
+    to   { transform: translateY(10px) rotate(1.1deg); }
+  }
+
+  /* slim footer so the partner links stay on every entry point */
+  .notfound-foot { border-top: 1px solid var(--line); padding: 18px 0 26px; }
+  .notfound-foot .wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  .notfound-foot small { color: var(--muted-2); font-size: .78rem; }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; text-align: left; padding-top: 8px; }
+    .bob-wrap { order: -1; width: min(300px, 62vw); }
+    .starfield { opacity: .8; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bob-wrap, .star, .code-404 { animation: none !important; }
+  }
+</style>
+</head>
+<body class="notfound">
+<div class="void">
+  <div class="void-bg" aria-hidden="true"></div>
+  <svg class="starfield" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g>
+      <circle class="star" cx="723.8" cy="559.8" r="1.5" style="animation-delay:-4.57s;animation-duration:6.4s"/>
+      <circle class="star" cx="819.1" cy="629.9" r="1.5" style="animation-delay:-4.02s;animation-duration:4.12s"/>
+      <circle class="star gold" cx="1424.6" cy="634.5" r="1.0" style="animation-delay:-8.68s;animation-duration:6.74s"/>
+      <circle class="star" cx="252.0" cy="15.0" r="1.0" style="animation-delay:-0.32s;animation-duration:7.89s"/>
+      <circle class="star" cx="1245.0" cy="326.3" r="1.0" style="animation-delay:-4.67s;animation-duration:6.67s"/>
+      <circle class="star" cx="1059.9" cy="457.3" r="0.7" style="animation-delay:-4.96s;animation-duration:8.15s"/>
+      <circle class="star" cx="406.4" cy="758.0" r="1.0" style="animation-delay:-0.63s;animation-duration:7.31s"/>
+      <circle class="star teal" cx="1354.5" cy="386.5" r="0.5" style="animation-delay:-0.0s;animation-duration:4.47s"/>
+      <circle class="star gold" cx="752.0" cy="980.4" r="0.8" style="animation-delay:-5.1s;animation-duration:4.41s"/>
+      <circle class="star" cx="539.0" cy="311.2" r="0.5" style="animation-delay:-6.82s;animation-duration:4.0s"/>
+      <circle class="star" cx="161.7" cy="59.9" r="1.5" style="animation-delay:-6.14s;animation-duration:4.36s"/>
+      <circle class="star" cx="1576.5" cy="769.5" r="0.8" style="animation-delay:-1.05s;animation-duration:5.55s"/>
+      <circle class="star" cx="431.7" cy="970.9" r="1.5" style="animation-delay:-8.98s;animation-duration:3.5s"/>
+      <circle class="star" cx="1593.3" cy="602.0" r="1.0" style="animation-delay:-8.9s;animation-duration:4.49s"/>
+      <circle class="star gold" cx="1236.3" cy="329.0" r="0.7" style="animation-delay:-0.67s;animation-duration:4.46s"/>
+      <circle class="star" cx="24.8" cy="368.7" r="1.0" style="animation-delay:-8.63s;animation-duration:5.87s"/>
+      <circle class="star gold" cx="1386.4" cy="182.8" r="0.6" style="animation-delay:-2.06s;animation-duration:6.51s"/>
+      <circle class="star" cx="253.6" cy="629.0" r="1.0" style="animation-delay:-8.55s;animation-duration:7.9s"/>
+      <circle class="star" cx="674.3" cy="103.8" r="0.5" style="animation-delay:-2.3s;animation-duration:7.17s"/>
+      <circle class="star" cx="673.3" cy="904.8" r="0.8" style="animation-delay:-1.58s;animation-duration:7.07s"/>
+      <circle class="star teal" cx="365.4" cy="559.4" r="1.5" style="animation-delay:-0.67s;animation-duration:4.48s"/>
+      <circle class="star" cx="1198.4" cy="69.2" r="0.8" style="animation-delay:-0.54s;animation-duration:4.3s"/>
+      <circle class="star gold" cx="915.5" cy="131.6" r="0.7" style="animation-delay:-4.05s;animation-duration:5.09s"/>
+      <circle class="star gold" cx="835.1" cy="946.9" r="1.0" style="animation-delay:-0.16s;animation-duration:8.04s"/>
+      <circle class="star" cx="1540.4" cy="21.3" r="1.2" style="animation-delay:-0.61s;animation-duration:4.99s"/>
+      <circle class="star gold" cx="115.9" cy="453.1" r="0.7" style="animation-delay:-8.1s;animation-duration:7.16s"/>
+      <circle class="star teal" cx="1269.2" cy="915.0" r="0.7" style="animation-delay:-4.26s;animation-duration:3.8s"/>
+      <circle class="star" cx="1510.8" cy="30.3" r="0.8" style="animation-delay:-5.62s;animation-duration:5.35s"/>
+      <circle class="star" cx="974.2" cy="80.2" r="1.2" style="animation-delay:-2.31s;animation-duration:5.52s"/>
+      <circle class="star gold" cx="1494.8" cy="694.2" r="0.8" style="animation-delay:-7.55s;animation-duration:3.83s"/>
+      <circle class="star gold" cx="47.7" cy="601.3" r="0.8" style="animation-delay:-8.62s;animation-duration:3.98s"/>
+      <circle class="star" cx="1056.2" cy="486.3" r="0.5" style="animation-delay:-1.29s;animation-duration:6.52s"/>
+      <circle class="star" cx="1206.0" cy="342.5" r="0.8" style="animation-delay:-2.17s;animation-duration:5.46s"/>
+      <circle class="star" cx="1014.7" cy="803.7" r="1.5" style="animation-delay:-7.92s;animation-duration:5.36s"/>
+      <circle class="star" cx="506.4" cy="136.2" r="0.8" style="animation-delay:-8.06s;animation-duration:3.61s"/>
+      <circle class="star" cx="1568.6" cy="821.9" r="0.5" style="animation-delay:-2.48s;animation-duration:4.49s"/>
+      <circle class="star" cx="1001.2" cy="493.9" r="0.7" style="animation-delay:-7.58s;animation-duration:6.59s"/>
+      <circle class="star" cx="1326.0" cy="278.1" r="1.0" style="animation-delay:-6.38s;animation-duration:6.31s"/>
+      <circle class="star" cx="1266.4" cy="19.1" r="0.6" style="animation-delay:-1.71s;animation-duration:7.32s"/>
+      <circle class="star gold" cx="1246.8" cy="796.8" r="1.2" style="animation-delay:-0.98s;animation-duration:6.13s"/>
+      <circle class="star" cx="589.9" cy="78.0" r="0.6" style="animation-delay:-4.28s;animation-duration:4.31s"/>
+      <circle class="star teal" cx="755.5" cy="714.2" r="0.6" style="animation-delay:-7.01s;animation-duration:6.15s"/>
+      <circle class="star" cx="800.7" cy="996.8" r="0.6" style="animation-delay:-7.13s;animation-duration:8.02s"/>
+      <circle class="star" cx="1492.2" cy="722.4" r="0.6" style="animation-delay:-1.77s;animation-duration:7.93s"/>
+      <circle class="star gold" cx="880.0" cy="652.7" r="1.0" style="animation-delay:-8.5s;animation-duration:5.76s"/>
+      <circle class="star" cx="327.8" cy="721.9" r="1.5" style="animation-delay:-8.32s;animation-duration:4.03s"/>
+      <circle class="star teal" cx="624.4" cy="87.8" r="0.7" style="animation-delay:-7.12s;animation-duration:5.03s"/>
+      <circle class="star" cx="1369.3" cy="348.5" r="0.5" style="animation-delay:-3.08s;animation-duration:5.55s"/>
+      <circle class="star" cx="1471.6" cy="218.3" r="1.5" style="animation-delay:-7.2s;animation-duration:4.28s"/>
+      <circle class="star gold" cx="1260.6" cy="140.5" r="0.6" style="animation-delay:-8.11s;animation-duration:6.04s"/>
+      <circle class="star" cx="704.3" cy="879.9" r="1.0" style="animation-delay:-0.77s;animation-duration:4.53s"/>
+      <circle class="star" cx="464.3" cy="728.8" r="1.2" style="animation-delay:-4.63s;animation-duration:8.03s"/>
+      <circle class="star teal" cx="1074.1" cy="954.8" r="1.5" style="animation-delay:-1.87s;animation-duration:7.74s"/>
+      <circle class="star" cx="838.8" cy="573.0" r="0.6" style="animation-delay:-1.03s;animation-duration:3.43s"/>
+      <circle class="star" cx="861.3" cy="44.0" r="0.8" style="animation-delay:-8.9s;animation-duration:4.02s"/>
+      <circle class="star" cx="266.8" cy="930.8" r="0.8" style="animation-delay:-8.61s;animation-duration:8.11s"/>
+      <circle class="star" cx="757.1" cy="127.0" r="0.8" style="animation-delay:-8.42s;animation-duration:8.09s"/>
+      <circle class="star" cx="173.8" cy="419.5" r="0.5" style="animation-delay:-1.17s;animation-duration:7.37s"/>
+      <circle class="star" cx="310.6" cy="227.3" r="1.2" style="animation-delay:-6.51s;animation-duration:4.65s"/>
+      <circle class="star" cx="799.5" cy="582.2" r="1.5" style="animation-delay:-2.25s;animation-duration:4.41s"/>
+      <circle class="star teal" cx="698.8" cy="375.7" r="0.8" style="animation-delay:-5.54s;animation-duration:6.14s"/>
+      <circle class="star" cx="854.4" cy="218.3" r="0.6" style="animation-delay:-5.51s;animation-duration:7.77s"/>
+      <circle class="star" cx="1185.2" cy="810.5" r="0.6" style="animation-delay:-2.83s;animation-duration:8.11s"/>
+      <circle class="star" cx="1597.4" cy="887.5" r="0.6" style="animation-delay:-1.19s;animation-duration:3.85s"/>
+      <circle class="star gold" cx="695.7" cy="941.2" r="1.0" style="animation-delay:-1.13s;animation-duration:5.45s"/>
+      <circle class="star gold" cx="28.4" cy="200.9" r="1.2" style="animation-delay:-7.39s;animation-duration:5.24s"/>
+      <circle class="star" cx="1015.5" cy="343.5" r="1.2" style="animation-delay:-7.23s;animation-duration:5.86s"/>
+      <circle class="star" cx="1219.2" cy="613.4" r="1.0" style="animation-delay:-1.71s;animation-duration:3.99s"/>
+      <circle class="star" cx="252.8" cy="283.1" r="1.2" style="animation-delay:-0.56s;animation-duration:8.25s"/>
+      <circle class="star" cx="1223.6" cy="326.8" r="0.8" style="animation-delay:-3.19s;animation-duration:4.47s"/>
+      <circle class="star" cx="1014.4" cy="40.9" r="0.6" style="animation-delay:-4.09s;animation-duration:7.17s"/>
+      <circle class="star gold" cx="312.2" cy="165.1" r="1.0" style="animation-delay:-2.91s;animation-duration:3.83s"/>
+      <circle class="star" cx="1401.0" cy="908.7" r="0.8" style="animation-delay:-1.72s;animation-duration:6.38s"/>
+      <circle class="star" cx="1219.8" cy="279.5" r="0.5" style="animation-delay:-7.0s;animation-duration:7.55s"/>
+      <circle class="star" cx="1434.5" cy="879.8" r="1.2" style="animation-delay:-3.88s;animation-duration:4.33s"/>
+      <circle class="star gold" cx="295.7" cy="797.3" r="0.7" style="animation-delay:-0.1s;animation-duration:5.21s"/>
+      <circle class="star" cx="998.4" cy="232.1" r="1.2" style="animation-delay:-1.94s;animation-duration:5.47s"/>
+      <circle class="star teal" cx="122.9" cy="514.7" r="0.8" style="animation-delay:-6.31s;animation-duration:7.28s"/>
+      <circle class="star gold" cx="36.5" cy="615.4" r="1.2" style="animation-delay:-3.99s;animation-duration:5.97s"/>
+      <circle class="star" cx="1036.8" cy="10.8" r="0.7" style="animation-delay:-8.15s;animation-duration:6.21s"/>
+      <circle class="star" cx="1547.4" cy="568.0" r="0.5" style="animation-delay:-7.29s;animation-duration:3.79s"/>
+      <circle class="star" cx="1214.8" cy="45.1" r="0.6" style="animation-delay:-8.73s;animation-duration:7.76s"/>
+      <circle class="star" cx="954.5" cy="429.6" r="0.8" style="animation-delay:-4.74s;animation-duration:6.45s"/>
+      <circle class="star" cx="457.2" cy="655.1" r="1.0" style="animation-delay:-5.97s;animation-duration:7.21s"/>
+      <circle class="star teal" cx="1236.0" cy="585.8" r="1.2" style="animation-delay:-6.79s;animation-duration:5.39s"/>
+      <circle class="star" cx="1197.4" cy="50.2" r="1.2" style="animation-delay:-0.66s;animation-duration:8.02s"/>
+      <circle class="star teal" cx="764.2" cy="973.2" r="0.6" style="animation-delay:-0.89s;animation-duration:7.53s"/>
+      <circle class="star" cx="231.0" cy="960.0" r="0.6" style="animation-delay:-1.04s;animation-duration:6.58s"/>
+      <circle class="star" cx="325.9" cy="52.1" r="1.0" style="animation-delay:-3.27s;animation-duration:4.11s"/>
+      <circle class="star teal" cx="961.7" cy="639.6" r="1.2" style="animation-delay:-7.0s;animation-duration:6.11s"/>
+      <circle class="star" cx="1524.2" cy="734.3" r="0.6" style="animation-delay:-4.53s;animation-duration:4.97s"/>
+      <circle class="star gold" cx="1354.5" cy="274.8" r="1.0" style="animation-delay:-5.08s;animation-duration:6.42s"/>
+      <circle class="star gold" cx="1205.4" cy="189.8" r="0.6" style="animation-delay:-5.88s;animation-duration:4.4s"/>
+      <circle class="star" cx="1005.5" cy="9.5" r="0.7" style="animation-delay:-5.61s;animation-duration:3.92s"/>
+      <circle class="star" cx="116.0" cy="86.4" r="1.2" style="animation-delay:-2.11s;animation-duration:8.41s"/>
+      <circle class="star" cx="566.6" cy="338.3" r="0.8" style="animation-delay:-7.55s;animation-duration:3.78s"/>
+      <circle class="star" cx="1294.7" cy="623.7" r="1.5" style="animation-delay:-4.0s;animation-duration:7.21s"/>
+      <circle class="star gold" cx="241.1" cy="153.5" r="1.5" style="animation-delay:-2.93s;animation-duration:6.2s"/>
+      <circle class="star" cx="1473.3" cy="427.7" r="0.7" style="animation-delay:-4.16s;animation-duration:5.05s"/>
+      <circle class="star" cx="691.2" cy="568.0" r="1.5" style="animation-delay:-2.69s;animation-duration:7.36s"/>
+      <circle class="star" cx="341.2" cy="662.1" r="0.5" style="animation-delay:-4.45s;animation-duration:7.3s"/>
+      <circle class="star gold" cx="1410.7" cy="218.8" r="1.2" style="animation-delay:-3.3s;animation-duration:4.0s"/>
+      <circle class="star" cx="910.8" cy="918.6" r="1.2" style="animation-delay:-3.94s;animation-duration:7.5s"/>
+      <circle class="star" cx="508.2" cy="399.6" r="1.2" style="animation-delay:-2.23s;animation-duration:5.24s"/>
+      <circle class="star" cx="581.3" cy="395.6" r="0.8" style="animation-delay:-6.65s;animation-duration:5.28s"/>
+      <circle class="star" cx="247.7" cy="591.1" r="0.6" style="animation-delay:-6.83s;animation-duration:7.89s"/>
+      <circle class="star gold" cx="35.6" cy="515.6" r="1.0" style="animation-delay:-2.66s;animation-duration:3.51s"/>
+      <circle class="star gold" cx="676.4" cy="582.0" r="0.7" style="animation-delay:-0.76s;animation-duration:3.82s"/>
+      <circle class="star" cx="1438.5" cy="84.7" r="1.2" style="animation-delay:-0.88s;animation-duration:7.56s"/>
+      <circle class="star gold" cx="1139.5" cy="489.0" r="1.0" style="animation-delay:-4.13s;animation-duration:5.19s"/>
+      <circle class="star teal" cx="532.7" cy="136.7" r="0.8" style="animation-delay:-6.49s;animation-duration:7.01s"/>
+      <circle class="star" cx="657.0" cy="826.2" r="1.2" style="animation-delay:-0.03s;animation-duration:5.33s"/>
+      <circle class="star" cx="743.5" cy="541.3" r="0.5" style="animation-delay:-6.39s;animation-duration:7.49s"/>
+      <circle class="star" cx="672.7" cy="146.2" r="1.2" style="animation-delay:-5.72s;animation-duration:6.89s"/>
+      <circle class="star" cx="622.9" cy="529.1" r="0.7" style="animation-delay:-0.53s;animation-duration:4.97s"/>
+      <circle class="star" cx="1036.8" cy="775.9" r="0.6" style="animation-delay:-6.78s;animation-duration:3.49s"/>
+      <circle class="star gold" cx="1280.6" cy="312.6" r="0.6" style="animation-delay:-1.96s;animation-duration:4.6s"/>
+      <circle class="star teal" cx="951.7" cy="224.0" r="0.6" style="animation-delay:-3.62s;animation-duration:8.04s"/>
+      <circle class="star teal" cx="1002.8" cy="942.0" r="1.0" style="animation-delay:-2.34s;animation-duration:7.93s"/>
+      <circle class="star teal" cx="547.3" cy="547.3" r="0.5" style="animation-delay:-1.99s;animation-duration:3.65s"/>
+      <circle class="star" cx="1282.3" cy="385.0" r="1.0" style="animation-delay:-6.97s;animation-duration:7.42s"/>
+      <circle class="star gold" cx="1478.8" cy="892.2" r="1.5" style="animation-delay:-3.34s;animation-duration:7.46s"/>
+      <circle class="star gold" cx="969.7" cy="157.3" r="0.6" style="animation-delay:-1.3s;animation-duration:8.03s"/>
+      <circle class="star gold" cx="209.8" cy="741.7" r="1.0" style="animation-delay:-4.81s;animation-duration:4.17s"/>
+      <circle class="star" cx="2.2" cy="821.4" r="1.5" style="animation-delay:-1.16s;animation-duration:5.19s"/>
+      <circle class="star teal" cx="844.7" cy="889.7" r="1.2" style="animation-delay:-8.6s;animation-duration:6.39s"/>
+      <circle class="star" cx="485.8" cy="789.3" r="0.8" style="animation-delay:-6.14s;animation-duration:7.39s"/>
+      <circle class="star" cx="59.6" cy="413.1" r="0.8" style="animation-delay:-7.49s;animation-duration:4.99s"/>
+      <circle class="star" cx="121.6" cy="305.7" r="0.8" style="animation-delay:-0.6s;animation-duration:3.78s"/>
+      <circle class="star" cx="1068.3" cy="675.9" r="1.2" style="animation-delay:-7.47s;animation-duration:6.74s"/>
+      <circle class="star teal" cx="603.4" cy="710.0" r="0.6" style="animation-delay:-1.02s;animation-duration:7.34s"/>
+      <circle class="star gold" cx="1351.2" cy="719.2" r="1.0" style="animation-delay:-5.65s;animation-duration:8.18s"/>
+    </g>
+  </svg>
+
+  <header class="notfound-head">
+    <div class="wrap">
+      <a class="brand" href="/bobquantum/" aria-label="BobQuantum home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2.6 27.4 9v14L16 29.4 4.6 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M16 9.2 22 12.6v6.8L16 22.8 10 19.4v-6.8z" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+          <circle cx="16" cy="16" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand-word">Bob<span>Quantum</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap stage">
+    <div class="copy">
+      <p class="eyebrow">Signal lost</p>
+      <h1 class="code-404">404</h1>
+      <h2>This address doesn't resolve.</h2>
+      <p>The link may be a typo, or it may have moved since it was shared. Nothing was deleted &mdash; the site only ever had one page.</p>
+      <div class="actions">
+        <a class="primary-btn" href="/bobquantum/">Back to the site</a>
+        <a class="ghost-btn" href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/docs/PROTOCOL.md" target="_blank" rel="noreferrer">Read the protocol</a>
+      </div>
+      <p class="note">If a link on this site sent you here, <a href="https://github.com/The-Sovereign-Protocol/bobquantum/issues/new" target="_blank" rel="noreferrer">that's a bug worth reporting</a>.</p>
+    </div>
+
+    <div class="bob-wrap" aria-hidden="true">
+      <div class="bob"><img src="assets/hero.webp" alt="" width="1200" height="769" decoding="async"></div>
+    </div>
+  </main>
+
+  <footer class="notfound-foot">
+    <div class="wrap">
+      <small>BobQuantum &middot; MIT &middot; alpha &middot; no on-chain program exists yet</small>
+      <div class="footer-partner">
+        <a class="partner-tag" href="https://fariztiger.github.io/haystack/" target="_blank" rel="noreferrer">Looking for partnership</a>
+        <a class="app-tag" href="https://lifeline-pq.vercel.app/" target="_blank" rel="noreferrer">Lifeline</a>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
