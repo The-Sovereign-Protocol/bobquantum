@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0-alpha.2
+
+Documentation-only release. No code, no wire format, no API change — 0.2.0-alpha.1
+consumers do not need to move.
+
+It exists because **npmjs.com renders the README from inside the published
+tarball**, so the install guidance on the package page cannot be corrected any
+other way than by publishing a version that contains the correction.
+
+### Changed
+
+- **README leads with `npm i bobquantum@alpha` and says why.** The install box on
+  the npm page always prints `npm i bobquantum`, and this package carries no
+  `latest` tag until 1.0 — so that command resolves to nothing. Saying it plainly
+  beats letting people guess why the copy-paste failed.
+- README's npm badge is live, pinned to the `alpha` tag, since there is no
+  `latest` for a default badge to resolve.
+- Documentation site: the quick start explains the same thing under the install
+  box, and the release label matches this version.
+
 ## Unreleased — repository, docs and release tooling
 
 - **Publishing moved to trusted publishing (OIDC).** npm 12 retired the assumptions the old runbook was built on: 2FA-bypass granular tokens lose direct publishing around January 2027, and trusted publishers created after 3 Sep 2026 default to staged publishing only. The workflow no longer reads `NPM_TOKEN`; it authenticates over OIDC and requires `npm publish` to be ticked in the trusted-publisher config.

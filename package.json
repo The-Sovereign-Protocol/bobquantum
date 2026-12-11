@@ -1,6 +1,6 @@
 {
   "name": "bobquantum",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.2",
   "description": "Standards-aligned post-quantum toolkit for Solana builders: Falcon-512, ML-DSA and SLH-DSA providers, recovery-key wire format, an executable rule verifier, transaction-v1 size budgets and a readiness scanner.",
   "type": "module",
   "license": "MIT",
