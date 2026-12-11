@@ -111,21 +111,34 @@ jobs:
       - name: Pack (report what will ship)
         run: npm run pack:check
 
-      # No token. npm detects the OIDC environment from id-token: write and
-      # authenticates as the trusted publisher configured for this repo and
-      # workflow. A long-lived 2FA-bypass token is being retired for direct
-      # publishing (expected January 2027), so it is not used here at all.
-      - name: Publish (trusted publishing)
+      # Normal path: no token at all. npm sees id-token: write and authenticates
+      # as the trusted publisher configured for this repo and workflow.
+      #
+      # Bootstrap path: the *first* release cannot use trusted publishing,
+      # because a trusted publisher can only be attached to a package that
+      # already exists. For that one release only, set the NPM_TOKEN secret,
+      # publish, then delete the secret and add the trusted publisher.
+      - name: Publish
         if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
-        run: npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NPM_TOKEN}" ]; then
+            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+            echo "::warning::Publishing with the NPM_TOKEN secret (bootstrap). Delete it and configure a trusted publisher after this succeeds."
+          else
+            echo "Publishing with OIDC trusted publishing."
+          fi
+          npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
 
-      # One-time setup, after the first manual publish:
+      # One-time setup, after the first publish:
       #   npmjs.com → package → Settings → Trusted publisher → GitHub Actions
       #   Organization/user: The-Sovereign-Protocol
       #   Repository: bobquantum
       #   Workflow filename: bobquantum-publish.yml
       #   Allowed actions: tick "npm publish" — publishers created after
       #   3 Sep 2026 default to `npm stage publish` only.
+      # Then delete the NPM_TOKEN secret: it is not needed again.
 
       - name: Verify what landed
         if: ${{ !inputs.dry_run }}

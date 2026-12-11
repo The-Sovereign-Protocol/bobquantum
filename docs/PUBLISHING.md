@@ -174,6 +174,25 @@ Copy this into the release issue and tick it:
 
 ---
 
+## Publishing from a phone (no terminal)
+
+Everything below is doable in a mobile browser. It uses a token **once**, because the first release can never use trusted publishing — a trusted publisher can only be attached to a package that already exists.
+
+1. **npmjs.com** → *Access Tokens* → **Generate New Token → Granular**
+   - Name: `bobquantum-bootstrap` · Expiry: **7 days**
+   - Packages and scopes: **All packages**, **Read and write**
+   - **Bypass 2FA:** on (needed for an unattended CI run)
+   - Copy the token.
+2. **github.com → this repo → Settings → Secrets and variables → Actions → New repository secret**
+   - Name: `NPM_TOKEN` · Value: the token.
+3. **Actions → Publish bobquantum → Run workflow** → branch `main`, tag `alpha`, dry run **off** → **Run workflow**.
+4. Watch it go green. It prints the dist-tags at the end; expect `alpha: 0.2.0-alpha.1` and no `latest`.
+5. **Immediately afterwards:** create the trusted publisher (previous section, tick `npm publish`) and **delete the `NPM_TOKEN` secret**. Every later release then publishes with no token at all.
+
+The workflow warns in the run log when it is using the bootstrap token, so a leftover secret is visible rather than silent. 2FA-bypass tokens are being switched off for direct publishing around January 2027 — this path exists for exactly one release.
+
+---
+
 ## Subsequent releases
 
 ```bash
