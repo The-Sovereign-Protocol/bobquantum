@@ -247,8 +247,14 @@ jobs:
             "") echo "no latest tag -- prerelease-only package, nothing to do" ;;
             *-*)
               echo "'latest' points at prerelease ${latest}; removing it"
-              npm dist-tag rm bobquantum latest \
-                || echo "::error::could not remove the 'latest' tag -- remove it by hand (docs/PUBLISHING.md)"
+              set +e
+              npm dist-tag rm bobquantum latest > tagrm.log 2>&1
+              code=$?
+              set -e
+              sed -n '1,6p' tagrm.log | sed 's/^/::notice::dist-tag: /'
+              if [ "${code}" -ne 0 ]; then
+                echo "::error::could not remove the 'latest' tag (exit ${code}). A stage-only credential cannot edit dist-tags; run the 'npm dist-tags' workflow with a trusted publisher that allows 'manage dist-tags', or see docs/PUBLISHING.md 6.1."
+              fi
               ;;
             *) echo "'latest' correctly points at stable ${latest}" ;;
           esac

@@ -58,12 +58,18 @@ jobs:
 
           if [ -n "${REMOVE}" ]; then
             echo "removing dist-tag: ${REMOVE}"
-            if npm dist-tag rm bobquantum "${REMOVE}"; then
-              echo "::notice::removed dist-tag '${REMOVE}'"
-            else
-              echo "::error::could not remove dist-tag '${REMOVE}' -- the credential lacks 'manage dist-tags' or the tag does not exist"
+            set +e
+            npm dist-tag rm bobquantum "${REMOVE}" > tagrm.log 2>&1
+            code=$?
+            set -e
+            # Annotations survive where logs do not; npm's own words are the
+            # difference between "wrong password" and "wrong permission".
+            sed -n '1,8p' tagrm.log | sed 's/^/::notice::npm: /'
+            if [ "${code}" -ne 0 ]; then
+              echo "::error::could not remove dist-tag '${REMOVE}' (exit ${code}) -- see the npm notice lines above"
               exit 1
             fi
+            echo "::notice::removed dist-tag '${REMOVE}'"
           fi
 
           echo "### after"
