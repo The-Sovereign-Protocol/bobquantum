@@ -177,9 +177,15 @@ jobs:
           # surface the lines that explain it as annotations. Run logs live on a
           # blob store; annotations are readable everywhere.
           set +e
-          npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance 2>&1 | tee publish.log
+          npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance --loglevel verbose 2>&1 | tee publish.log
           code="${PIPESTATUS[0]}"
           set -e
+
+          # npm's OIDC exchange never throws: it fails silently, the command goes
+          # out unauthenticated, and the run ends in ENEEDAUTH with no reason.
+          grep -iE 'oidc|token exchange|id_token' publish.log \
+            | head -8 | sed -E 's/[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{8,}/<jwt>/g' \
+            | sed 's/^/::notice::oidc: /' || true
 
           grep -iE 'stag(e|ed|ing)|approv|E_STAGE|already exists|EOTP|ENEEDAUTH|E40[389]|E403' publish.log \
             | head -6 | sed 's/^/::notice::npm: /' || true
