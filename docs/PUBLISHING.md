@@ -191,6 +191,18 @@ Everything below is doable in a mobile browser. It uses a token **once**, becaus
 
 The workflow warns in the run log when it is using the bootstrap token, so a leftover secret is visible rather than silent. 2FA-bypass tokens are being switched off for direct publishing around January 2027 — this path exists for exactly one release.
 
+### If the first CI publish fails
+
+The workflow now runs a **Check registry auth** step before packing, so the failure names itself:
+
+| Step says | Meaning | Fix |
+|---|---|---|
+| `No NPM_TOKEN secret reached this job, and bobquantum does not exist` | The secret is not visible to the job | Add it at **Settings → Secrets and variables → Actions → Repository secrets**, named exactly `NPM_TOKEN`. Environment secrets and *Variables* are not visible here. |
+| `The registry rejected NPM_TOKEN` | The token is invalid, expired, or lacks rights | Regenerate: granular token, **All packages: read and write**, **Bypass 2FA** on, future expiry. |
+| `NPM_TOKEN is present (N characters)` then no errors | Token works | Let the Publish step run. |
+
+Note that a token of the wrong type still *exists*, so this check distinguishes "not delivered" from "delivered but rejected" — the two failures look identical in a bare exit code.
+
 ---
 
 ## Subsequent releases

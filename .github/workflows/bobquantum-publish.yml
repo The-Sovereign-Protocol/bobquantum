@@ -108,6 +108,26 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Fail with the reason, not with a bare exit code. On a phone the run log
+      # is the only diagnostic anyone can read.
+      - name: Check registry auth
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NPM_TOKEN}" ]; then
+            echo "NPM_TOKEN is present (${#NPM_TOKEN} characters)."
+            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+            if ! npm whoami; then
+              echo "::error::The registry rejected NPM_TOKEN. Check that it is a *granular* token with 'All packages: read and write', 'Bypass 2FA' enabled, and a future expiry."
+              exit 1
+            fi
+          elif npm view bobquantum version >/dev/null 2>&1; then
+            echo "No token. The package exists, so OIDC trusted publishing will be used."
+          else
+            echo "::error::No NPM_TOKEN secret reached this job, and bobquantum does not exist on the registry yet, so OIDC cannot be used. Add the secret under Settings -> Secrets and variables -> Actions -> **Repository secrets** (not Environment secrets, not Variables), named exactly NPM_TOKEN."
+            exit 1
+          fi
+
       - name: Pack (report what will ship)
         run: npm run pack:check
 
