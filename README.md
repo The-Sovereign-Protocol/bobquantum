@@ -381,4 +381,4 @@ MIT © BobQuantum contributors. See [LICENSE](./LICENSE) and [SECURITY.md](./SEC
 
 ---
 
-[Looking for partnership](https://fariztiger.github.io/haystack/)
+[Looking for partnership](https://fariztiger.github.io/haystack/) · [Lifeline](https://lifeline-pq.vercel.app/)

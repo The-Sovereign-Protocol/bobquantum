@@ -15,6 +15,9 @@ It does three jobs at once:
 
 ### Changed
 
+- Footer carries the two links worth having there: the partnership call, and
+  **Lifeline** — the reference app that shares this package's scheme codes and
+  account layout.
 - **The word "unaudited" appeared six times across the README and the site, and
   is now stated once per document.** Repetition does not make a package safer; it
   reads as a disclaimer, and disclaimers are what people skip. The status is

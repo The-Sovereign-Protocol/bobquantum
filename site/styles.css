@@ -707,7 +707,10 @@ h2 {
 .footer nav { display: flex; flex-direction: column; gap: 9px; }
 .footer nav a { color: var(--muted); font-size: .87rem; }
 .footer nav a:hover { color: var(--gold-2); }
-.footer-partner { margin-top: 46px; }
+.footer-partner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 46px;
+}
 .partner-tag {
   display: inline-block; font-size: .66rem; letter-spacing: .14em;
   text-transform: uppercase; color: var(--gold-2);
@@ -718,6 +721,14 @@ h2 {
 .partner-tag:hover {
   border-color: rgba(247, 182, 44, .7); background: rgba(247, 182, 44, .07);
 }
+.app-tag {
+  display: inline-block; font-size: .66rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 13px; white-space: nowrap;
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+.app-tag:hover { color: var(--gold-2); border-color: rgba(247, 182, 44, .45); }
 
 .footer-base {
   display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
