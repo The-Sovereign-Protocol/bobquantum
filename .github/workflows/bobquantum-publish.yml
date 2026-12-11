@@ -189,6 +189,20 @@ jobs:
             console.log(JSON.stringify(out))
           ' "${tok}" | sed 's/^/::notice::oidc-claims: /'
 
+          # Ask the registry the same question npm asks. A 404 means the record
+          # and these claims do not match; 200 means the exchange works and the
+          # only thing left is a real publish (which is what npm counts as
+          # validation). Cheap enough to run on every dispatch, and it answers
+          # the question without publishing anything.
+          code="$(curl -sS -o /tmp/exchange.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${tok}" -H 'Content-Type: application/json' \
+            https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/bobquantum)"
+          if [ "${code}" = "200" ]; then
+            echo "::notice::oidc-exchange: HTTP 200 -- the trusted publisher matches these claims; a publish from this workflow will authenticate."
+          else
+            echo "::warning::oidc-exchange: HTTP ${code} -- $(head -c 300 /tmp/exchange.json)"
+          fi
+
       - name: Publish
         if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
         env:
