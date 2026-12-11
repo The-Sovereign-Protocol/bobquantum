@@ -345,6 +345,7 @@ The workflow now runs a **Check registry auth** step before packing, so the fail
 
 | Step says | Meaning | Fix |
 |---|---|---|
+| `OIDC token exchange error - package not found` (HTTP 404) | The registry found no trusted-publisher record matching the id token. npm reports every kind of mismatch this way | Check the record's fields against the claims the workflow prints. The one that bit this repo: **Organization or user must carry GitHub's canonical casing**, `The-Sovereign-Protocol`, because it is compared against the `repository_owner` claim — a lowercased copy of the name never matches. Also confirm Environment name is empty when the workflow declares no `environment:`. |
 | `No NPM_TOKEN secret reached this job, and bobquantum does not exist` | The secret is not visible to the job | Add it at **Settings → Secrets and variables → Actions → Repository secrets**, named exactly `NPM_TOKEN`. Environment secrets and *Variables* are not visible here. |
 | `npm could not authenticate with NPM_TOKEN` | npm either never read the credential or the registry refused it — the two are different problems with the same exit code | The notice line above it carries npm's own words. `ENEEDAUTH` means no credential reached npm at all, which is a wiring fault, not a token fault. `E401`/`E403` means the token itself is wrong: regenerate it as granular, **All packages: read and write**, **Bypass 2FA** on, future expiry. |
 | `NPM_TOKEN is present (N characters)` then `Authenticated as: …` | Token works | Let the Publish step run. |
