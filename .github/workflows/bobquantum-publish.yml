@@ -42,6 +42,13 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The npm trusted-publisher record for this workflow was saved with an
+    # environment name ("Repository secrets", meant to be the secret's
+    # location rather than an environment). npm reports any mismatch as
+    # "package not found", so the job has to present the environment the
+    # record expects. Remove this line once the record is recreated with an
+    # empty environment -- see docs/PUBLISHING.md.
+    environment: Repository secrets
 
     steps:
       - uses: actions/checkout@v4
