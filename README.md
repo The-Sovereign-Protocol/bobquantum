@@ -39,10 +39,10 @@
 ## Install
 
 ```bash
-npm i bobquantum@alpha
+npm i bobquantum
 ```
 
-npm's install box on this page prints `npm i bobquantum`, and **that command resolves to nothing today.** The package deliberately carries no `latest` tag until 1.0: putting a prerelease on `latest` hands an alpha to everyone who typed `npm i` without asking for one. The tag that exists is `alpha`, so that is the tag to type. Plain `npm i bobquantum` starts working the day a stable version claims `latest`.
+That is the command the npm page shows, and it resolves: `latest` follows the newest release. The package is **alpha** — 0.x, unaudited, wire format fixed but not frozen — and the version string says so, which is why it does not need a second tag to say it. `npm i bobquantum@alpha` is the same version under an alias, kept for installs that already pin the tag.
 
 Requires Node ≥ 20.19. ESM only.
 
@@ -67,7 +67,7 @@ So the work that can be done now is unglamorous: get the bytes right, decide wha
 ## Quick start
 
 ```bash
-npm i bobquantum@alpha              # prerelease line; 1.0 will move to latest
+npm i bobquantum                    # alpha; the tag follows the newest release
 npx bobquantum drill falcon-512     # register, recover, then watch three attacks fail
 ```
 

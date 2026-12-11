@@ -1,6 +1,6 @@
 {
   "name": "bobquantum",
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0-alpha.3",
   "description": "Standards-aligned post-quantum toolkit for Solana builders: Falcon-512, ML-DSA and SLH-DSA providers, recovery-key wire format, an executable rule verifier, transaction-v1 size budgets and a readiness scanner.",
   "type": "module",
   "license": "MIT",
@@ -72,8 +72,8 @@
     "examples": "npm run build && node examples/arm-a-slot.mjs && node examples/dual-signature.mjs && node examples/readiness-scan.mjs",
     "prepublishOnly": "npm test",
     "pack:check": "npm pack --dry-run",
-    "publish:alpha": "npm publish --tag alpha --access public",
-    "publish:dry": "npm publish --dry-run --tag alpha --access public"
+    "publish:dry": "npm publish --dry-run --tag latest --access public",
+    "publish:release": "npm publish --tag latest --access public"
   },
   "keywords": [
     "solana",

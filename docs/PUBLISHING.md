@@ -42,10 +42,10 @@ cd bobquantum
 npm ci
 npm test              # 141 tests; also runs as prepublishOnly, so a red suite blocks publishing
 npm run pack:check    # 101 files, ~95 kB, no tests, dist present
-npm run publish:dry   # must print: "with tag alpha and public access (dry-run)"
+npm run publish:dry   # must print: "with tag latest and public access (dry-run)"
 ```
 
-If step 2's dry run prints **tag latest**, stop — a prerelease on `latest` means `npm i bobquantum` installs it for everyone who did not ask. Use the scripts, which pass `--tag` explicitly.
+If the dry run prints a tag you did not intend, stop. This package puts `latest` on every release on purpose — it is the tag npm's install box resolves, and a package whose default command installs nothing is a package nobody installs. See 6.1.
 
 ## 3. Decide the version
 
@@ -88,7 +88,7 @@ Do not commit a token, do not paste one into this repository, and `npm logout` a
 ## 5. First publish
 
 ```bash
-npm run publish:alpha        # = npm publish --tag alpha --access public
+npm run publish:release      # = npm publish --tag latest --access public
 ```
 
 `prepublishOnly` runs the test suite first; a failure aborts the publish before anything reaches the registry.
@@ -98,7 +98,7 @@ The first publish of a new name is a **name claim**. Publish the alpha you actua
 ## 6. Verify what actually landed
 
 ```bash
-# 1. tags: expect alpha, and no latest
+# 1. tags: latest must point at the version you just published
 npm view bobquantum dist-tags
 
 # 2. version metadata
@@ -114,9 +114,9 @@ npx --no-install bobquantum size falcon-512 | head -5
 npm audit signatures
 ```
 
-Expected: `7 schemes`, an `897`-byte Falcon public key, a footprint table, and `alpha: 0.2.0-alpha.1` with **no `latest`**.
+Expected: `7 schemes`, an `897`-byte Falcon public key, a footprint table, and `latest` **and** `alpha` both pointing at the version just published.
 
-If `latest` is there anyway, see 6.1 — the first publish of a brand-new name gets one from the registry no matter which `--tag` you passed.
+Both tags on the same version is the intended end state: `latest` so `npm i bobquantum` works, `alpha` so anything that already pins `npm i bobquantum@alpha` keeps working. See 6.1.
 
 Open the package page once and confirm the banner renders — that image is referenced by absolute URL precisely because npm does not resolve relative paths from the tarball reliably.
 
@@ -165,51 +165,59 @@ Copy this into the release issue and tick it:
 
 - [ ] `npm test` green locally and in CI
 - [ ] `npm run pack:check` shows 101 files and no tests
-- [ ] `npm view bobquantum dist-tags` shows `alpha` and **not** `latest`
+- [ ] `npm view bobquantum dist-tags` shows `latest` and `alpha` on the same version
 - [ ] tarball installed into an empty project; import + CLI work
 - [ ] banner image visible on the npm package page
 - [ ] `git tag v0.2.0-alpha.1` pushed and matches `package.json`
 - [ ] provenance: publish via the workflow, `npm audit signatures` passes
 - [ ] Pages deployed; `homepage` matches
 - [ ] `SECURITY.md` linked from the npm page and the repo
-- [ ] README install block switched from "clone" to `npm i bobquantum@alpha`
+- [ ] README install block switched from "clone" to `npm i bobquantum`
 
 ---
 
-## 6.1 If `latest` points at a prerelease
+## 6.1 Dist-tags: `latest` follows the release line
 
-This actually happened on the first publish (2026-12-11). The command was
-`npm publish --tag alpha --access public`, the `alpha` tag landed correctly, and the
-registry **also** created `latest: 0.2.0-alpha.1` because it was the first version the
-package ever had. A brand-new package is made installable by giving it a `latest`, and
-no `--tag` flag suppresses that.
+Earlier revisions of this document insisted that a prerelease must never sit on `latest`,
+and the first releases were published under `alpha` only. That was wrong for this package,
+and it was reversed on 2026-12-11. The reasons are worth keeping, because the instinct
+comes back every time somebody notices an alpha on `latest`:
 
-That state is the one thing this repo refuses to ship: `npm i bobquantum` would hand
-strangers an alpha. Remove the tag — one click, no terminal:
+1. **npm's install box is generated.** Every package page prints `npm i <name>`. Nothing
+   in the repository can change or remove it. The only available answer is to make that
+   command resolve.
+2. **With no `latest`, it resolves to nothing.** `npm i bobquantum` fails with *"No
+   matching version found"*. The one command the page invites people to run is the one
+   command that breaks.
+3. **npmjs.com renders the README of the `latest` version.** A stale `latest` shows a stale
+   page — which is exactly how the corrected README in 0.2.0-alpha.2 stayed invisible.
+4. The risk the old rule was guarding against — somebody silently receiving a prerelease —
+   is already answered by the version string. `0.2.0-alpha.3` says what it is, and semver
+   ranges like `^1.0.0` will not match it.
 
-1. **Actions → “npm dist-tags” → Run workflow**
-2. `remove: latest`
-3. **Run workflow**
-
-It prints the tags before and after. The end state is a single tag:
+So the policy is now npm's own: **`latest` points at the newest release, prerelease or
+not**, and prereleases additionally carry an `alpha` alias for anything that already pins
+that tag.
 
 ```
-alpha: 0.2.0-alpha.1
+latest: 0.2.0-alpha.3
+alpha:  0.2.0-alpha.3
 ```
 
-With no `latest`, `npm i bobquantum` fails with *“No matching version found”* — the
-correct, loud behaviour for a prerelease-only package. `npm i bobquantum@alpha` keeps
-working, and the first stable release claims `latest` legitimately.
+The publish workflow does this by publishing with `--tag latest` and then mirroring the
+version onto `alpha`. Mirroring is a dist-tag write, which is a **separate permission**
+from publishing — see below.
 
-The same result by hand, if you have a terminal:
+### Moving a tag by hand
 
 ```bash
-npm dist-tag rm bobquantum latest
-npm dist-tag ls bobquantum      # alpha only
+npm dist-tag add bobquantum@0.2.0-alpha.3 latest   # point the install box somewhere
+npm dist-tag add bobquantum@0.2.0-alpha.3 alpha
+npm dist-tag ls bobquantum
 ```
 
-The publish workflow now runs a **Keep prereleases off 'latest'** step after every
-publish, so this cannot silently come back on a future first-release of a new name.
+Or, without a terminal: **Actions → “npm dist-tags” → Run workflow**. It lists the tags and
+can delete one, which is the only operation that ever needs doing by hand.
 
 ### The package page renders the `latest` version
 
@@ -241,6 +249,10 @@ the permission has to be granted, either way, in the browser:
 A trusted-publisher configuration must complete a successful publish within two days of
 being created or it expires, so create it when the next release is close.
 
+The same permission is what lets the workflow keep the `alpha` alias in step with `latest`.
+If it is missing, the publish still lands on `latest` (that tag is set by the publish
+itself) and the alias step reports a warning instead of failing the run.
+
 Two other facts about the published package, so nobody has to rediscover them:
 
 - `0.0.0-stage` appears in the version list. It is npm's staging placeholder, created
@@ -269,9 +281,8 @@ Everything below is doable in a mobile browser. It uses a token **once**, becaus
    - Copy the token.
 2. **github.com → this repo → Settings → Secrets and variables → Actions → New repository secret**
    - Name: `NPM_TOKEN` · Value: the token.
-3. **Actions → Publish bobquantum → Run workflow** → branch `main`, tag `alpha`, dry run **off** → **Run workflow**.
-4. Watch it go green. It prints the dist-tags at the end; expect `alpha: 0.2.0-alpha.1` and no `latest`.
-5. **If the run shows a `latest` tag:** **Actions → “npm dist-tags” → Run workflow**, `remove: latest`. See 6.1.
+3. **Actions → Publish bobquantum → Run workflow** → branch `main`, tag `latest`, dry run **off** → **Run workflow**.
+4. Watch it go green. It prints the dist-tags at the end; expect `latest` and `alpha` on the version it just published.
 6. **Immediately afterwards:** create the trusted publisher (previous section, tick `npm publish` **and** `manage dist-tags`) and **delete the `NPM_TOKEN` secret**. Every later release then publishes with no token at all.
 
 The workflow warns in the run log when it is using the bootstrap token, so a leftover secret is visible rather than silent. 2FA-bypass tokens are being switched off for direct publishing around January 2027 — this path exists for exactly one release.
@@ -351,7 +362,7 @@ npm version 1.0.0 --no-git-tag-version
 npm publish --tag latest --access public
 ```
 
-A stable version is the only one that may touch `latest`; the workflow enforces that by refusing the combination before it reaches the registry.
+`latest` already follows the release line, so 1.0 needs no special handling: it is simply the newest version, and the install box starts pointing at it.
 
 ## CI path, with provenance
 
@@ -366,22 +377,21 @@ One-time setup, **after** the first manual publish (a trusted publisher can only
    - **Repository:** `bobquantum`
    - **Workflow filename:** `bobquantum-publish.yml`
    - **Environment name:** leave empty (the workflow does not use one)
-   - **Allowed actions:** tick **`npm publish`**. Publishers created after 3 Sep 2026 default to *staged publish only*; without this box the workflow can stage a release but not publish it.
-2. GitHub → **Actions → Publish bobquantum → Run workflow** → choose `alpha`. No secret to add.
+   - **Allowed actions:** tick **`npm publish`** and **`Allow npm dist-tag`**. Publishers created after 3 Sep 2026 default to *staged publish only*; without the first box the workflow can stage a release but not publish it, and without the second it cannot move the `alpha` alias.
+2. GitHub → **Actions → Publish bobquantum → Run workflow** → choose `latest`. No secret to add.
 
 If you would rather have a human approve every release, leave `npm publish` unticked and use **staged publishing**: CI stages the release, and you approve it on npmjs.com with 2FA. That is the closest thing npm has to "upload it on the website", and it is the direction the 2FA-bypass deprecation is pushing everyone.
 
 The workflow refuses to:
 
-- publish a version that does not match a `v*` tag,
-- put a prerelease on `latest`,
+- publish a version that does not match a `v*` tag pushed with it,
 - publish if the test suite fails.
 
 ---
 
 ## What must never happen
 
-- A prerelease on `latest`.
+- A `latest` that points anywhere other than the newest release: both `npm i bobquantum` and the package page follow that tag.
 - A long-lived 2FA-bypass token used to publish — it is being switched off, and it is the single most valuable thing in this repo to steal.
 - `--access restricted` on a public package (it is public by `publishConfig`).
 - Publishing a tarball whose `dist/` predates `src/` — `prepublishOnly` rebuilds, so do not use `--ignore-scripts`.
