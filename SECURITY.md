@@ -2,7 +2,9 @@
 
 ## Alpha software
 
-BobQuantum is **0.2.0-alpha.1**: unaudited, and not deployed. No on-chain program exists. Do not use it to protect assets you could not afford to lose, and do not treat a green rule report as a security guarantee.
+BobQuantum is **0.2.0-alpha.4**, MIT, and not deployed — no on-chain program exists, and a green rule report is a report about rules, not a guarantee about the network.
+
+The audit pass behind this release is recorded in [`docs/AUDIT.md`](./docs/AUDIT.md): build, test suite, byte-exact wire vectors, size budgets against both transaction ceilings, consumer install, packaging and secret hygiene. It is a review of logic and bytes, not cryptanalysis, and no independent third-party review has been performed.
 
 ## What the package does and does not do
 

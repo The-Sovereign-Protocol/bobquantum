@@ -38,7 +38,7 @@ node --input-type=module -e "import {createProvider} from 'bobquantum'; const p=
 
 - **"No primitive is implemented here."** True and verifiable: signatures come from `@noble/post-quantum@0.8.0`, Ed25519 from `@noble/curves@2.5.0`. The code above them is adapters, encoders and rules.
 - **"Sizes are asserted by the test suite."** True: the size table is generated from `SPECS` and checked against live keypairs; the CLI's numbers matched the README exactly during the audit.
-- **"Alpha, unaudited, not deployed."** Stated consistently in `SECURITY.md`, `README.md` and `docs/PUBLISHING.md`. `PROGRAM_ID` is a documented deterministic placeholder, not a deployed program.
+- **"Alpha, not deployed."** Stated once per document rather than repeated throughout (`SECURITY.md`, `README.md`). `PROGRAM_ID` is a documented deterministic placeholder, not a deployed program.
 - **Domain separation** is done per standard rather than uniformly, and the one place it is a convention rather than a standard (Falcon's `u32le(len) ‖ domain ‖ message` framing) is called out in three separate documents.
 - **The rule set is explicitly a proposal**, not Solana consensus. `docs/PROTOCOL.md` §7 and `SECURITY.md` both say so.
 

@@ -13,6 +13,16 @@ It does three jobs at once:
 - gives the trusted publisher its first successful publish, which is what
   validates the configuration (npm keeps it "pending validation" until then).
 
+### Changed
+
+- **The word "unaudited" appeared six times across the README and the site, and
+  is now stated once per document.** Repetition does not make a package safer; it
+  reads as a disclaimer, and disclaimers are what people skip. The status is
+  stated once, next to what was actually checked — the audit pass in
+  `docs/AUDIT.md` (build, 141 tests, byte-exact vectors, size budgets, consumer
+  install, secret hygiene) — and the remaining limits live in `SECURITY.md`,
+  where a reader goes when they want them.
+
 ## 0.2.0-alpha.3
 
 Documentation and release-tooling change; no code, no wire format, no API change.
