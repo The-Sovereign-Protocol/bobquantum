@@ -216,6 +216,11 @@ Two other facts about the published package, so nobody has to rediscover them:
 - `0.0.0-stage` appears in the version list. It is npm's staging placeholder, created
   when a publish is staged before it is approved — not a release, and not installable
   as anything but that exact string. Leave it alone.
+- **npm's install box cannot be edited.** The panel above the README on npmjs.com prints
+  `npm i <package-name>` — generated from the name, not from anything in the repo. With no
+  `latest` tag that command resolves to nothing, so the correction has to live in the README
+  text, which means it only reaches the page when a version containing it is published. That
+  is why 0.2.0-alpha.2 exists with no code changes at all.
 - The `Verify what landed` step failed on the run that published successfully. That was
   a false negative: it slept 5 s, then `npm view` hit a registry that had not caught up
   and exited 1. It now polls for up to a minute and asserts the tag actually points at

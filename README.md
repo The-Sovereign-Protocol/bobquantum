@@ -16,9 +16,7 @@
   <img alt="module" src="https://img.shields.io/badge/module-ESM%20only-0E1116?style=flat-square&labelColor=0E1116">
   <img alt="status" src="https://img.shields.io/badge/status-alpha-EAB308?style=flat-square&labelColor=0E1116">
   <a href="https://the-sovereign-protocol.github.io/bobquantum/"><img alt="site" src="https://img.shields.io/badge/site-docs-EAB308?style=flat-square&labelColor=0E1116"></a>
-  <!-- after the first publish, add:
-  <a href="https://www.npmjs.com/package/bobquantum"><img alt="npm" src="https://img.shields.io/npm/v/bobquantum?style=flat-square&labelColor=0E1116&color=EAB308"></a>
-  -->
+  <a href="https://www.npmjs.com/package/bobquantum"><img alt="npm" src="https://img.shields.io/npm/v/bobquantum/alpha?style=flat-square&labelColor=0E1116&color=EAB308"></a>
 </p>
 
 <h3 align="center">Post-quantum recovery keys for Solana — the wire format, the rules, and the receipts.</h3>
@@ -35,6 +33,18 @@
 </p>
 
 > **Alpha, unaudited, and not a security boundary.** Solana's native recovery-key program is targeted for Q1 2027 and does not exist yet; this package implements the client and rule half. No cryptography is implemented here — every signature comes from [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum). Do not protect assets you could not afford to lose.
+
+---
+
+## Install
+
+```bash
+npm i bobquantum@alpha
+```
+
+npm's install box on this page prints `npm i bobquantum`, and **that command resolves to nothing today.** The package deliberately carries no `latest` tag until 1.0: putting a prerelease on `latest` hands an alpha to everyone who typed `npm i` without asking for one. The tag that exists is `alpha`, so that is the tag to type. Plain `npm i bobquantum` starts working the day a stable version claims `latest`.
+
+Requires Node ≥ 20.19. ESM only.
 
 ---
 

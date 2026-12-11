@@ -44,7 +44,7 @@
     </nav>
 
     <div class="nav-cta">
-      <button class="copy-chip" data-copy="npm i bobquantum@alpha" aria-label="Copy install command">
+      <button class="copy-chip" data-copy="npm i bobquantum@alpha" aria-label="Copy install command" title="Prerelease: the package ships no latest tag until 1.0, so plain npm i bobquantum resolves to nothing">
         <span class="mono">npm i bobquantum@alpha</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
       </button>
@@ -467,6 +467,7 @@ npm i bobquantum@alpha
 
 <span class="c"># no install needed for a look</span>
 npx bobquantum drill falcon-512</code></pre>
+            <p class="fine"><code>npm i bobquantum</code> on its own resolves to nothing: the package ships no <code>latest</code> tag until 1.0, on purpose. <code>@alpha</code> is the line that exists.</p>
           </div>
 
           <div id="panel-src" role="tabpanel" aria-labelledby="tab-src" hidden>
@@ -566,7 +567,7 @@ console.log(transactionSize(data.length));  <span class="c">// 1805 → needs tr
       </div>
 
       <div class="limits-grid">
-        <article class="limit reveal"><h3>Unaudited, not deployed</h3><p>0.2.0-alpha.1. No on-chain program exists, and a green rule report is not a security guarantee. Do not protect assets you cannot afford to lose.</p></article>
+        <article class="limit reveal"><h3>Unaudited, not deployed</h3><p>0.2.0-alpha.2. No on-chain program exists, and a green rule report is not a security guarantee. Do not protect assets you cannot afford to lose.</p></article>
         <article class="limit reveal"><h3>Not a primitive</h3><p>Signatures come from <code>@noble/post-quantum</code>, Ed25519 from <code>@noble/curves</code>. A break in either is a break in this package.</p></article>
         <article class="limit reveal"><h3>Not consensus</h3><p>The simulator is a rule harness: no fees, no rollback, no adversaries. It cannot tell you what the network will do.</p></article>
         <article class="limit reveal"><h3>Falcon is the risky path</h3><p>Signing uses a floating-point FFT; the reference implementation is hard if not impossible to make constant-time.</p></article>
