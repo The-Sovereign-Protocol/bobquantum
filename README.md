@@ -42,7 +42,7 @@
 npm i bobquantum
 ```
 
-That is the command the npm page shows, and it resolves: `latest` follows the newest release. The package is **alpha** — 0.x, unaudited, wire format fixed but not frozen — and the version string says so, which is why it does not need a second tag to say it. `npm i bobquantum@alpha` is the same version under an alias, kept for installs that already pin the tag.
+That is the command the npm page shows, and it resolves: `latest` follows the newest release. The package is **alpha** — 0.x, unaudited, wire format fixed but not frozen — and the version string says so, which is why it does not need a second tag to say it. `npm i bobquantum@alpha` also resolves — that tag is kept for installs that already pin it.
 
 Requires Node ≥ 20.19. ESM only.
 
