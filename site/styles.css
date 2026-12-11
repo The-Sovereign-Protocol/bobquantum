@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(ellipse 54% 76% at 71% 47%, #000 0%, #010203 44%, rgba(5, 7, 10, 0) 76%);
 }
 
-.lattice { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; z-index: 0; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; z-index: 0; }
 
 .hero-glow {
   position: absolute; z-index: 0; pointer-events: none;
@@ -281,9 +281,9 @@ h1 em {
 }
 .hero-art picture { display: block; width: 100%; }
 .hero-art img {
-  /* the asset carries its own feathered alpha; it is wide and right-weighted,
-     so it can bleed left under the headline without a visible boundary */
-  width: 138%; max-width: none; margin-left: -30%; height: auto;
+  /* cropped to the subject and never wider than its column: no clipping at
+     the viewport edge, no scaling away from the source aspect ratio */
+  width: 100%; max-width: 100%; margin-left: 0; height: auto;
   filter: saturate(1.06) contrast(1.02);
   animation: float 11s ease-in-out infinite;
 }
@@ -719,10 +719,7 @@ h2 {
     background: radial-gradient(ellipse 95% 52% at 62% 24%, #000 0%, #010203 46%, rgba(5, 7, 10, 0) 80%); }
   .hero-art { order: -1; width: 100%; margin: 0 0 -10px; justify-content: center; }
   .hero-art img {
-    width: 100%; margin-left: 0; height: clamp(200px, 34vw, 340px);
-    object-fit: cover; object-position: 68% 42%; animation: none;
-    -webkit-mask-image: radial-gradient(ellipse 92% 125% at 60% 50%, #000 48%, transparent 94%);
-    mask-image: radial-gradient(ellipse 92% 125% at 60% 50%, #000 48%, transparent 94%);
+    width: min(100%, 640px); height: auto; margin-inline: auto; animation: none;
   }
   .nav-links { display: none; }
   .menu-btn { display: flex; }
@@ -754,7 +751,7 @@ h2 {
   .cta-inner { flex-direction: column; align-items: flex-start; gap: 26px; }
   .footer-grid { grid-template-columns: 1fr; gap: 30px; }
   .footer-base { flex-direction: column; gap: 8px; }
-  .hero-art img { height: clamp(180px, 46vw, 260px); object-position: 70% 40%; }
+  .hero-art img { width: 100%; }
   .hero-scroll { display: none; }
   h1 { font-size: clamp(2.2rem, 9vw, 3rem); }
   .mode { padding: 22px 20px; }
