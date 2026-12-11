@@ -539,6 +539,8 @@
 const CONFIG = {
   title:    "SIGNAL LOST",                       // headline under the 404
   body:     "Nothing answers at {path}. It was never registered, or it has been withdrawn from the map.", // {path} is replaced
+  // On a GitHub Pages *project* site ("/repo-name/"), "/" leaves the project:
+  // point this at "/repo-name/" instead. On a custom domain, "/" is correct.
   home:     { label: "Return to origin", href: "/" },
   docs:     { label: "Open the protocol", href: "#" },
   refreshMs: 90                                  // bearing read-out tick
