@@ -253,7 +253,7 @@ jobs:
               set -e
               sed -n '1,6p' tagrm.log | sed 's/^/::notice::dist-tag: /'
               if [ "${code}" -ne 0 ]; then
-                echo "::error::could not remove the 'latest' tag (exit ${code}). A stage-only credential cannot edit dist-tags; run the 'npm dist-tags' workflow with a trusted publisher that allows 'manage dist-tags', or see docs/PUBLISHING.md 6.1."
+                echo "::error::could not remove the 'latest' tag (exit ${code}). Deleting a tag needs the dist-tag permission: an OIDC trusted publisher with **Allow npm dist-tag** ticked, or a Read-and-write token (a stage-only token answers 403). See docs/PUBLISHING.md 6.1."
               fi
               ;;
             *) echo "'latest' correctly points at stable ${latest}" ;;

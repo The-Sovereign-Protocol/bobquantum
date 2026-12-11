@@ -66,7 +66,7 @@ jobs:
             # difference between "wrong password" and "wrong permission".
             sed -n '1,8p' tagrm.log | sed 's/^/::notice::npm: /'
             if [ "${code}" -ne 0 ]; then
-              echo "::error::could not remove dist-tag '${REMOVE}' (exit ${code}) -- see the npm notice lines above"
+              echo "::error::could not remove dist-tag '${REMOVE}' (exit ${code}) -- a 403 here means the credential lacks dist-tag permission: grant **Allow npm dist-tag** to an OIDC trusted publisher, or use a Read-and-write token (docs/PUBLISHING.md 6.1)"
               exit 1
             fi
             echo "::notice::removed dist-tag '${REMOVE}'"
