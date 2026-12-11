@@ -94,11 +94,25 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "dist-tag: $tag"
 
+      # A manual `npm publish` followed by a tag push used to mean the workflow
+      # tried to publish the same version twice and failed. Check first, so the
+      # tag is always safe to push.
+      - name: Already published?
+        id: exists
+        run: |
+          version="${{ steps.dist.outputs.version }}"
+          if npm view "bobquantum@$version" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::bobquantum@$version is already on the registry — skipping publish."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Pack (report what will ship)
         run: npm run pack:check
 
       - name: Publish
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.exists.outputs.skip != 'true' }}
         run: npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

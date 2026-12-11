@@ -126,7 +126,9 @@ git push origin v0.2.0-alpha.1
 
 The workflow file sits at `.github/workflows/bobquantum-publish.yml` in the repository root, and assumes the package is the root — no `working-directory` to keep in sync.
 
-The tag is what the CI workflow listens for, and what the provenance attestation points at.
+The tag is what the CI workflow listens for, and what the provenance attestation points at. If you already published in step 5, the tag push is safe: the workflow checks the registry first and **skips** a version that is already there instead of failing.
+
+If you would rather have provenance on this release, skip step 5 and let step 7 publish it — the workflow publishes from the tag with `--provenance` and the version is attributed to this commit rather than a laptop.
 
 ## 8. Turn on CI for every push
 
