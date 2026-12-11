@@ -170,7 +170,10 @@ jobs:
             | head -6 | sed 's/^/::notice::npm: /' || true
 
           if [ "${code}" -ne 0 ]; then
-            echo "::error::npm publish exited ${code} -- the notice lines above name the reason"
+            # Whatever went wrong, its last words are the diagnosis. A pattern
+            # that did not anticipate the error is worse than no pattern.
+            tail -n 12 publish.log | cut -c1-300 | sed 's/^/::notice::npm: /'
+            echo "::error::npm publish exited ${code} -- the notice lines above are npm's own words"
             exit "${code}"
           fi
           echo "npm publish exited 0"
