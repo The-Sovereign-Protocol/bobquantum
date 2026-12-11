@@ -376,3 +376,7 @@ It ships **no install scripts** — nothing runs on `npm install`, which is also
 ## License
 
 MIT © BobQuantum contributors. See [LICENSE](./LICENSE) and [SECURITY.md](./SECURITY.md).
+
+---
+
+**Looking for partnership** · [Haystack](https://fariztiger.github.io/haystack/) — the maintainer's build log, and an open call for one partner on one project, built in the open. Solana-first, chain-agnostic friendly.
