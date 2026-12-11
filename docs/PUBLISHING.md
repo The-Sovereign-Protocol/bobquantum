@@ -20,7 +20,7 @@ Exact commands, in order, for the first publish and for every release after it. 
 | Version | `0.2.0-alpha.1` |
 | Tests | **141 passing**, 26 suites (`npm test`) |
 | Tarball | 101 files, **94.5 kB** packed, 378.4 kB unpacked |
-| Registry name | `bobquantum` — **404, unclaimed** |
+| Registry name | `bobquantum` — **published 2026-12-11 15:04 UTC**; `alpha` → `0.2.0-alpha.1` |
 | Locales / runtime | Node ≥ 20.19, ESM only, no native deps |
 | License | MIT |
 
@@ -116,6 +116,8 @@ npm audit signatures
 
 Expected: `7 schemes`, an `897`-byte Falcon public key, a footprint table, and `alpha: 0.2.0-alpha.1` with **no `latest`**.
 
+If `latest` is there anyway, see 6.1 — the first publish of a brand-new name gets one from the registry no matter which `--tag` you passed.
+
 Open the package page once and confirm the banner renders — that image is referenced by absolute URL precisely because npm does not resolve relative paths from the tarball reliably.
 
 ## 7. Tag the release in git
@@ -174,6 +176,53 @@ Copy this into the release issue and tick it:
 
 ---
 
+## 6.1 If `latest` points at a prerelease
+
+This actually happened on the first publish (2026-12-11). The command was
+`npm publish --tag alpha --access public`, the `alpha` tag landed correctly, and the
+registry **also** created `latest: 0.2.0-alpha.1` because it was the first version the
+package ever had. A brand-new package is made installable by giving it a `latest`, and
+no `--tag` flag suppresses that.
+
+That state is the one thing this repo refuses to ship: `npm i bobquantum` would hand
+strangers an alpha. Remove the tag — one click, no terminal:
+
+1. **Actions → “npm dist-tags” → Run workflow**
+2. `remove: latest`
+3. **Run workflow**
+
+It prints the tags before and after. The end state is a single tag:
+
+```
+alpha: 0.2.0-alpha.1
+```
+
+With no `latest`, `npm i bobquantum` fails with *“No matching version found”* — the
+correct, loud behaviour for a prerelease-only package. `npm i bobquantum@alpha` keeps
+working, and the first stable release claims `latest` legitimately.
+
+The same result by hand, if you have a terminal:
+
+```bash
+npm dist-tag rm bobquantum latest
+npm dist-tag ls bobquantum      # alpha only
+```
+
+The publish workflow now runs a **Keep prereleases off 'latest'** step after every
+publish, so this cannot silently come back on a future first-release of a new name.
+
+Two other facts about the published package, so nobody has to rediscover them:
+
+- `0.0.0-stage` appears in the version list. It is npm's staging placeholder, created
+  when a publish is staged before it is approved — not a release, and not installable
+  as anything but that exact string. Leave it alone.
+- The `Verify what landed` step failed on the run that published successfully. That was
+  a false negative: it slept 5 s, then `npm view` hit a registry that had not caught up
+  and exited 1. It now polls for up to a minute and asserts the tag actually points at
+  the version it published.
+
+---
+
 ## Publishing from a phone (no terminal)
 
 Everything below is doable in a mobile browser. It uses a token **once**, because the first release can never use trusted publishing — a trusted publisher can only be attached to a package that already exists.
@@ -187,7 +236,8 @@ Everything below is doable in a mobile browser. It uses a token **once**, becaus
    - Name: `NPM_TOKEN` · Value: the token.
 3. **Actions → Publish bobquantum → Run workflow** → branch `main`, tag `alpha`, dry run **off** → **Run workflow**.
 4. Watch it go green. It prints the dist-tags at the end; expect `alpha: 0.2.0-alpha.1` and no `latest`.
-5. **Immediately afterwards:** create the trusted publisher (previous section, tick `npm publish`) and **delete the `NPM_TOKEN` secret**. Every later release then publishes with no token at all.
+5. **If the run shows a `latest` tag:** **Actions → “npm dist-tags” → Run workflow**, `remove: latest`. See 6.1.
+6. **Immediately afterwards:** create the trusted publisher (previous section, tick `npm publish` **and** `manage dist-tags`) and **delete the `NPM_TOKEN` secret**. Every later release then publishes with no token at all.
 
 The workflow warns in the run log when it is using the bootstrap token, so a leftover secret is visible rather than silent. 2FA-bypass tokens are being switched off for direct publishing around January 2027 — this path exists for exactly one release.
 

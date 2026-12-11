@@ -5,6 +5,8 @@
 - **Publishing moved to trusted publishing (OIDC).** npm 12 retired the assumptions the old runbook was built on: 2FA-bypass granular tokens lose direct publishing around January 2027, and trusted publishers created after 3 Sep 2026 default to staged publishing only. The workflow no longer reads `NPM_TOKEN`; it authenticates over OIDC and requires `npm publish` to be ticked in the trusted-publisher config.
 - **Bootstrap publish path.** The workflow accepts an optional `NPM_TOKEN` for the single release that cannot use trusted publishing (the package does not exist yet), warns loudly when it does, and the runbook covers doing the whole first release from a phone browser.
 - **CI now tests under npm 12** on the Node 24 leg, so the install-time security defaults (`allowScripts` off) are exercised rather than assumed.
+- **The first publish succeeded and exposed two gaps, both now closed.** (1) The registry gives the first version of a brand-new package a `latest` tag even when it is published with `--tag alpha`, so `npm i bobquantum` briefly resolved to an alpha; a new **Keep prereleases off 'latest'** step removes that tag after any prerelease publish. (2) `Verify what landed` failed on a run that published fine — it slept 5 s and then exited 1 when the registry had not caught up; it now polls for up to a minute and asserts the tag points at the version just published, instead of printing whatever it finds.
+- **`.github/workflows/npm-dist-tags.yml`** — manual workflow to list or delete a dist-tag, so tag surgery does not require a terminal (relevant when the maintainer only has a phone).
 
 Not part of the published tarball; listed so the repository's own history is legible.
 

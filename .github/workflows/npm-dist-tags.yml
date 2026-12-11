@@ -1,0 +1,70 @@
+name: npm dist-tags
+
+# Maintenance hatch for a published package: look at the dist-tags, or delete one.
+#
+#   Actions -> "npm dist-tags" -> Run workflow
+#     remove: ""       just print the current tags
+#     remove: latest   delete the `latest` tag
+#
+# It exists because dist-tags can only be changed by a credentialed client, and
+# the maintainer often only has a phone. Everything else about this repo is
+# designed so that nobody needs a terminal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      remove:
+        description: "Tag to delete (e.g. latest). Leave empty to just list the tags."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # trusted publishing: lets npm mint a short-lived token
+
+concurrency:
+  group: npm-dist-tags
+  cancel-in-progress: false
+
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm
+        run: npm install -g npm@12
+
+      - name: Dist-tags
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          # Until trusted publishing is configured, the bootstrap token does the
+          # authenticating; afterwards this line finds nothing and npm uses OIDC.
+          if [ -n "${NPM_TOKEN}" ]; then
+            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+            echo "::warning::Using the NPM_TOKEN secret. Once the trusted publisher is configured, delete it."
+          else
+            echo "Using OIDC trusted publishing. The trusted publisher must allow 'manage dist-tags'."
+          fi
+
+          echo "### before"
+          npm dist-tag ls bobquantum || true
+
+          if [ -n "${REMOVE}" ]; then
+            echo "removing dist-tag: ${REMOVE}"
+            if npm dist-tag rm bobquantum "${REMOVE}"; then
+              echo "::notice::removed dist-tag '${REMOVE}'"
+            else
+              echo "::error::could not remove dist-tag '${REMOVE}' -- the credential lacks 'manage dist-tags' or the tag does not exist"
+              exit 1
+            fi
+          fi
+
+          echo "### after"
+          npm dist-tag ls bobquantum || true

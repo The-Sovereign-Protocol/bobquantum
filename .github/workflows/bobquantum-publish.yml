@@ -160,9 +160,68 @@ jobs:
       #   3 Sep 2026 default to `npm stage publish` only.
       # Then delete the NPM_TOKEN secret: it is not needed again.
 
+      # Right after a first publish the registry (and the CDN in front of it) can
+      # still answer with a 404 for a while. Polling instead of sleeping once
+      # means a real publish is never reported as a failure.
       - name: Verify what landed
         if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.dist.outputs.version }}
+          TAG: ${{ steps.dist.outputs.tag }}
         run: |
-          sleep 5
-          npm view bobquantum dist-tags
-          npm view bobquantum version
+          tags=""
+          for attempt in $(seq 1 12); do
+            if tags="$(npm view bobquantum dist-tags --json 2>/dev/null)"; then
+              break
+            fi
+            tags=""
+            echo "attempt ${attempt}/12: registry has not caught up yet, retrying in 5s"
+            sleep 5
+          done
+          if [ -z "$tags" ]; then
+            echo "::error::bobquantum is still not resolvable from the registry after ~60s"
+            exit 1
+          fi
+          echo "dist-tags: ${tags}"
+          # npm 12 prints `npm view <pkg> dist-tags --json` as an array of
+          # objects, not a bare object, so flatten either shape.
+          got="$(node -e '
+            const raw = JSON.parse(process.argv[1] || "null")
+            const tags = Array.isArray(raw) ? Object.assign({}, ...raw) : (raw || {})
+            process.stdout.write(tags[process.argv[2]] || "")
+          ' "$tags" "$TAG")"
+          if [ "$got" != "$VERSION" ]; then
+            echo "::error::expected dist-tag '${TAG}' to point at ${VERSION}, but it points at '${got:-nothing}'"
+            exit 1
+          fi
+          echo "::notice::${TAG} -> ${VERSION}"
+
+      # A new package gets a `latest` tag from the registry even when the first
+      # version is a prerelease -- that is how the first run of this workflow
+      # ended up serving an alpha to everyone who typed `npm i bobquantum`.
+      # If that happens, take `latest` back off. Installs then fail loudly with
+      # "no matching version" instead of quietly installing an alpha.
+      - name: Keep prereleases off 'latest'
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.dist.outputs.version }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          case "$VERSION" in
+            *-*) ;;
+            *) exit 0 ;;
+          esac
+          if [ -n "${NPM_TOKEN}" ]; then
+            export NODE_AUTH_TOKEN="${NPM_TOKEN}"
+          fi
+          latest="$(npm view bobquantum@latest version 2>/dev/null || true)"
+          case "$latest" in
+            "") echo "no latest tag -- prerelease-only package, nothing to do" ;;
+            *-*)
+              echo "'latest' points at prerelease ${latest}; removing it"
+              npm dist-tag rm bobquantum latest \
+                || echo "::error::could not remove the 'latest' tag -- remove it by hand (docs/PUBLISHING.md)"
+              ;;
+            *) echo "'latest' correctly points at stable ${latest}" ;;
+          esac
+          npm dist-tag ls bobquantum || true
