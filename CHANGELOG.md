@@ -5,7 +5,7 @@
 Not part of the published tarball; listed so the repository's own history is legible.
 
 - **Pre-publish audit** of the uploaded archive, recorded in [`docs/AUDIT.md`](docs/AUDIT.md): build, 141 tests, type surface, packed tarball, consumer install, size claims, secret hygiene.
-- **Documentation site** in `site/` — no build step, no external requests — deployed to GitHub Pages by `.github/workflows/pages.yml`. Hero artwork is original to the site (Bob and the lattice), alpha-feathered so it sits on the page instead of in a rectangle.
+- **Documentation site** in `site/` — no build step, no external requests — deployed to GitHub Pages by `.github/workflows/pages.yml`. Hero artwork is original to the site (Bob and the lattice) and used as a full-bleed backdrop with `background-size: cover` — it scales with the viewport, never distorts, and the copy sits in front of a legibility scrim.
 - **CI** (`.github/workflows/ci.yml`) on every push and pull request: Node 20.19 / 22 / 24, examples, pack check, and a consumer install of the packed tarball.
 - **Publish workflow**: npm pinned to major 11 instead of `@latest`; the dist-tag is resolved in one step (prerelease → `alpha`, stable → `latest`) so the safety check and the publish command cannot disagree.
 - **`package.json`**: added `main` for tools that ignore `exports`, an npm engine floor, and `homepage` pointing at the documentation site.
