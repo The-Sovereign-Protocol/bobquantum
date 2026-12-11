@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BobQuantum — post-quantum readiness for Solana</title>
+<meta name="description" content="BobQuantum is a post-quantum readiness SDK for Solana: Falcon-512, ML-DSA and SLH-DSA providers behind one interface, a recovery-key wire format, an executable rule verifier, transaction-size budgets and a fleet readiness scanner.">
+<meta name="theme-color" content="#05070a">
+<meta property="og:title" content="BobQuantum — post-quantum readiness for Solana">
+<meta property="og:description" content="Seven PQ parameter sets, a recovery-key wire format, an executable rule verifier and honest transaction-size budgets. Alpha, unaudited, MIT.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/social-preview.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="BobQuantum home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.6 27.4 9v14L16 29.4 4.6 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M16 9.2 22 12.6v6.8L16 22.8 10 19.4v-6.8z" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+        <circle cx="16" cy="16" r="1.9" fill="currentColor"/>
+        <circle cx="16" cy="9.2" r="1.15" fill="currentColor" opacity=".8"/>
+        <circle cx="22" cy="19.4" r="1.15" fill="currentColor" opacity=".8"/>
+        <circle cx="10" cy="19.4" r="1.15" fill="currentColor" opacity=".8"/>
+      </svg>
+      <span class="brand-word">Bob<span>Quantum</span></span>
+      <span class="brand-tag">alpha</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#clock">Why now</a>
+      <a href="#schemes">Schemes</a>
+      <a href="#budget">Size lab</a>
+      <a href="#rules">Rules</a>
+      <a href="#start">Quick start</a>
+      <a href="#cli">CLI</a>
+    </nav>
+
+    <div class="nav-cta">
+      <button class="copy-chip" data-copy="npm i bobquantum@alpha" aria-label="Copy install command">
+        <span class="mono">npm i bobquantum@alpha</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
+      </button>
+      <a class="ghost-btn" href="https://github.com/The-Sovereign-Protocol/bobquantum" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#clock">Why now</a>
+    <a href="#modules">What's inside</a>
+    <a href="#schemes">Schemes</a>
+    <a href="#budget">Size lab</a>
+    <a href="#rules">Rules</a>
+    <a href="#start">Quick start</a>
+    <a href="#cli">CLI</a>
+    <a href="#limits">Limits</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <canvas class="lattice" id="lattice" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> Post-quantum readiness · SDK for Solana</p>
+        <h1>Quantum breaks the signature.<br><em>Not the intent.</em></h1>
+        <p class="lede">
+          BobQuantum is the layer between a post-quantum signature library and an account
+          that survives the day Ed25519 is withdrawn. Seven parameter sets behind one
+          interface, the recovery-key wire format, the rule set as executable checks, and
+          the number that decides everything: bytes per transaction.
+        </p>
+
+        <div class="hero-actions">
+          <a class="primary-btn" href="#start">
+            Start building
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="link-btn" href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/docs/PROTOCOL.md" target="_blank" rel="noreferrer">
+            Read the protocol
+          </a>
+        </div>
+
+        <dl class="hero-stats">
+          <div><dt>Parameter sets</dt><dd>7</dd></div>
+          <div><dt>Tests passing</dt><dd>141</dd></div>
+          <div><dt>Tx ceilings</dt><dd>1,232<span> / </span>4,096<span class="unit"> B</span></dd></div>
+          <div><dt>License</dt><dd>MIT</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-art">
+        <img src="assets/banner-art.png" alt="Bob the robot assembling a glowing hexagonal lattice with a wrench, surrounded by orbital atom diagrams and circuit traces.">
+        <div class="hero-art-fade" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="section" id="clock">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">01 — The clock</p>
+        <h2>Pre-registration is the whole game.</h2>
+        <p class="sec-lede">
+          Solana's published plan has three dates. An account that registers nothing today
+          has nothing to recover with later — and there is no retroactive fix for a key
+          that was never enrolled.
+        </p>
+      </div>
+
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="tl-node" aria-hidden="true"></span>
+          <time datetime="2026-09-15">15 Sep 2026</time>
+          <h3>Transaction v1 ships</h3>
+          <p>The ceiling goes from <strong>1,232</strong> to <strong>4,096 bytes</strong>. This single number decides which post-quantum schemes fit in a transaction at all.</p>
+          <span class="tl-tag">shipped</span>
+        </li>
+        <li class="reveal">
+          <span class="tl-node" aria-hidden="true"></span>
+          <time datetime="2027-03-31">31 Mar 2027</time>
+          <h3>Target for PQ asset security</h3>
+          <p>The deadline for every account you are responsible for. After it, "we'll migrate later" is not a plan.</p>
+          <span class="tl-tag">deadline</span>
+        </li>
+        <li class="reveal">
+          <span class="tl-node" aria-hidden="true"></span>
+          <time datetime="2027-01-01">Q1 2027</time>
+          <h3>Native recovery keys</h3>
+          <p>Accounts pre-register PQ keys so a holder can still move funds after a scheme is withdrawn. A signature under a withdrawn scheme is evidence of nothing.</p>
+          <span class="tl-tag">planned</span>
+        </li>
+      </ol>
+
+      <div class="callout reveal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" opacity=".35"/><circle cx="12" cy="12" r="8" fill="none"/><circle cx="12" cy="12" r="3"/></svg>
+        <p><strong>The hard part is not the signature.</strong> It is the rule set: what counts as valid recovery, when a classical signature is still required, and what happens on the day Ed25519 is switched off. That is what this package makes executable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="modules">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">02 — What's inside</p>
+        <h2>Six modules, one package.</h2>
+        <p class="sec-lede">No primitive is implemented here. Every signature comes from a maintained library; the value is the layer above it — wire format, rules and evidence a reviewer can check.</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z"/><path d="M12 8.2 16.5 10.6v3.8L12 16.8 7.5 14.4v-3.8z"/></svg>
+          </span>
+          <h3>Schemes</h3>
+          <p>Falcon, ML-DSA and SLH-DSA behind one <code>keygen / sign / verify</code> contract, with domain separation done <em>per standard</em> instead of hand-waved.</p>
+          <span class="mod-path mono">bobquantum/schemes</span>
+        </article>
+
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+          </span>
+          <h3>Messages</h3>
+          <p>The canonical text a person actually reads and approves before signing. Built from the fields, not from a JSON blob, so the bytes are checkable.</p>
+          <span class="mod-path mono">bobquantum/messages</span>
+        </article>
+
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="10" cy="17" r="1.6"/></svg>
+          </span>
+          <h3>Wire format</h3>
+          <p>Instruction bytes and account layout for <code>RegisterSlot</code> and <code>RecoverAuthority</code>, fixed-offset and little-endian so a program author can re-implement it without guessing.</p>
+          <span class="mod-path mono">bobquantum/solana</span>
+        </article>
+
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 6.5"/><path d="M3 6h4M3 18h4" opacity=".45"/></svg>
+          </span>
+          <h3>Verifier</h3>
+          <p>The recovery rule set as executable checks — 8 for registration, 9 for recovery — in <em>guarded</em> and <em>emergency</em> modes, with a detail on every rule.</p>
+          <span class="mod-path mono">bobquantum/verifier</span>
+        </article>
+
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h4l3-8 4 12 3-9 4 5"/></svg>
+          </span>
+          <h3>Readiness</h3>
+          <p>Scan a fleet of wallets, stress the plan, and get a migration order with the reason attached — including which accounts are already stranded.</p>
+          <span class="mod-path mono">bobquantum/readiness</span>
+        </article>
+
+        <article class="mod-card reveal">
+          <span class="mod-ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m8 10 2 2 4-4" /></svg>
+          </span>
+          <h3>Simulator</h3>
+          <p>An in-memory program with no fees, no rollback and no adversaries — explicitly a rule harness, so a wallet team can test recovery today.</p>
+          <span class="mod-path mono">bobquantum</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="schemes">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">03 — Schemes</p>
+        <h2>Seven parameter sets, two assumptions.</h2>
+        <p class="sec-lede">
+          Falcon and ML-DSA are both lattices: one break takes both. Pair a lattice scheme with
+          SLH-DSA or you have one guess, not two. The API answers that question directly with
+          <code class="inline">independentSchemes()</code>.
+        </p>
+      </div>
+
+      <div class="table-shell reveal">
+        <table class="schemes-table">
+          <caption class="sr-only">Post-quantum schemes supported by BobQuantum with key, signature and transaction sizes.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Scheme</th>
+              <th scope="col">Standard</th>
+              <th scope="col">Family</th>
+              <th scope="col" class="num">Public key</th>
+              <th scope="col" class="num">Max signature</th>
+              <th scope="col">Registration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">falcon-512</th>
+              <td>FN-DSA <span class="warn">not final</span></td>
+              <td><span class="fam lattice">lattice</span></td>
+              <td class="num">897 B</td>
+              <td class="num">666 B</td>
+              <td><span class="verdict ok">fits 1,232 B*</span></td>
+            </tr>
+            <tr>
+              <th scope="row">falcon-1024</th>
+              <td>FN-DSA <span class="warn">not final</span></td>
+              <td><span class="fam lattice">lattice</span></td>
+              <td class="num">1,793 B</td>
+              <td class="num">1,280 B</td>
+              <td><span class="verdict mid">needs v1</span></td>
+            </tr>
+            <tr>
+              <th scope="row">ml-dsa-44</th>
+              <td>FIPS 204 · cat 2</td>
+              <td><span class="fam lattice">lattice</span></td>
+              <td class="num">1,312 B</td>
+              <td class="num">2,420 B</td>
+              <td><span class="verdict mid">v1, 122 B spare</span></td>
+            </tr>
+            <tr>
+              <th scope="row">ml-dsa-65</th>
+              <td>FIPS 204 · cat 3</td>
+              <td><span class="fam lattice">lattice</span></td>
+              <td class="num">1,952 B</td>
+              <td class="num">3,309 B</td>
+              <td><span class="verdict bad">no single tx</span></td>
+            </tr>
+            <tr>
+              <th scope="row">ml-dsa-87</th>
+              <td>FIPS 204 · cat 5</td>
+              <td><span class="fam lattice">lattice</span></td>
+              <td class="num">2,592 B</td>
+              <td class="num">4,627 B</td>
+              <td><span class="verdict bad">no single tx</span></td>
+            </tr>
+            <tr>
+              <th scope="row">slh-dsa-sha2-128s</th>
+              <td>FIPS 205</td>
+              <td><span class="fam hash">hash-based</span></td>
+              <td class="num">32 B</td>
+              <td class="num">7,856 B</td>
+              <td><span class="verdict bad">no single tx</span></td>
+            </tr>
+            <tr>
+              <th scope="row">slh-dsa-sha2-128f</th>
+              <td>FIPS 205</td>
+              <td><span class="fam hash">hash-based</span></td>
+              <td class="num">32 B</td>
+              <td class="num">17,088 B</td>
+              <td><span class="verdict bad">no single tx</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine reveal">
+        * Falcon recovers inside a legacy transaction (939 B). Its <em>registration</em> needs
+        transaction v1. Maxima are asserted against a freshly generated keypair by the test
+        suite — the table cannot drift from reality without a test failing.
+      </p>
+    </div>
+  </section>
+
+  <section class="section alt" id="budget">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">04 — Size lab</p>
+        <h2>Bytes decide the design.</h2>
+        <p class="sec-lede">
+          A PQ signature travels in instruction data, so the transaction carries only the fee
+          payer's 64-byte Ed25519 signature. Pick a scheme and an instruction to see the real
+          footprint against both ceilings.
+        </p>
+      </div>
+
+      <div class="lab reveal">
+        <div class="lab-controls">
+          <div class="lab-group" role="group" aria-label="Scheme">
+            <span class="lab-label">Scheme</span>
+            <div class="chips" id="schemeChips">
+              <button class="chip" data-scheme="falcon-512" aria-pressed="true">falcon-512</button>
+              <button class="chip" data-scheme="falcon-1024" aria-pressed="false">falcon-1024</button>
+              <button class="chip" data-scheme="ml-dsa-44" aria-pressed="false">ml-dsa-44</button>
+              <button class="chip" data-scheme="ml-dsa-65" aria-pressed="false">ml-dsa-65</button>
+              <button class="chip" data-scheme="ml-dsa-87" aria-pressed="false">ml-dsa-87</button>
+              <button class="chip" data-scheme="slh-dsa-sha2-128s" aria-pressed="false">slh-dsa-128s</button>
+              <button class="chip" data-scheme="slh-dsa-sha2-128f" aria-pressed="false">slh-dsa-128f</button>
+            </div>
+          </div>
+          <div class="lab-group" role="group" aria-label="Instruction">
+            <span class="lab-label">Instruction</span>
+            <div class="chips">
+              <button class="chip" data-ix="register" aria-pressed="true">RegisterSlot</button>
+              <button class="chip" data-ix="recover" aria-pressed="false">RecoverAuthority</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-readout">
+          <div class="lab-bar-head">
+            <span class="mono" id="labScheme">falcon-512</span>
+            <span class="lab-verdict" id="labVerdict">legacy</span>
+          </div>
+
+          <div class="bar" id="bar" role="img" aria-labelledby="labSummary">
+            <div class="bar-fill" id="barFill"></div>
+            <div class="bar-mark legacy" id="markLegacy"><span>1,232</span></div>
+            <div class="bar-mark v1" id="markV1"><span>4,096</span></div>
+          </div>
+
+          <dl class="lab-numbers">
+            <div><dt>Instruction data</dt><dd class="mono" id="labIx">1,602 B</dd></div>
+            <div><dt>Transaction</dt><dd class="mono" id="labTx">1,805 B</dd></div>
+            <div><dt>Headroom</dt><dd class="mono" id="labHead">2,291 B</dd></div>
+            <div><dt>If oversize</dt><dd class="mono" id="labChunks">1 tx</dd></div>
+          </dl>
+
+          <p class="lab-summary" id="labSummary">Fits transaction v1 with 2,291 bytes to spare.</p>
+        </div>
+      </div>
+
+      <div class="tri reveal">
+        <div>
+          <h3>Only one scheme recovers legacy</h3>
+          <p>Falcon-512 recovery is 939 B. If recovery must work without relying on a new transaction version, that is the one.</p>
+        </div>
+        <div>
+          <h3>Two cannot register at all</h3>
+          <p>ML-DSA-65 and ML-DSA-87 exceed 4,096 B for registration. Usable only with a split write — which changes the account model, not just the wallet UX.</p>
+        </div>
+        <div>
+          <h3>Hash-based needs chunking</h3>
+          <p>No SLH-DSA signature fits a transaction. The scanner reports such a slot as covering the account <em>in principle, not yet in one transaction</em>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">05 — Rules</p>
+        <h2>Two modes. One of them is honest about what it skipped.</h2>
+        <p class="sec-lede">The rule set is the product. Solana's native program is targeted for Q1 2027, so the useful thing to ship today is the rules it will have to enforce — as code a wallet, a program author and an auditor can all argue with.</p>
+      </div>
+
+      <div class="modes">
+        <article class="mode guarded reveal">
+          <header>
+            <span class="mode-pill">guarded</span>
+            <h3>Ed25519 still works</h3>
+            <p>A recovery is authorised by <strong>both</strong> the classical authority and the registered PQ key. Stealing only the PQ secret cannot take the account.</p>
+          </header>
+          <ul class="rule-list">
+            <li>Domain separation</li>
+            <li>Signed message matches the fields</li>
+            <li>Current authority signed</li>
+            <li>Proof of possession of the PQ key</li>
+            <li>Scheme accepted by the network</li>
+            <li>Intent is fresh</li>
+            <li>Nonce unused</li>
+            <li>Destination is a valid distinct key</li>
+            <li>Classical signature requirement</li>
+          </ul>
+        </article>
+
+        <article class="mode emergency reveal">
+          <header>
+            <span class="mode-pill">emergency</span>
+            <h3>The network withdrew Ed25519</h3>
+            <p>Only the PQ signature is accepted, because a signature under a withdrawn scheme is not evidence of anything. The classical rule is reported as <code>bypassed</code> — never silently dropped.</p>
+          </header>
+          <ul class="rule-list">
+            <li>Domain separation</li>
+            <li>Signed message matches the fields</li>
+            <li>Slot exists and is active</li>
+            <li>Scheme still accepted</li>
+            <li>PQ recovery signature</li>
+            <li>Nonce unused</li>
+            <li>Intent is fresh</li>
+            <li>Destination is a valid distinct key</li>
+            <li class="bypass">Classical signature requirement <span>bypassed, reported</span></li>
+          </ul>
+        </article>
+      </div>
+
+      <pre class="code reveal" aria-label="Example verification report"><code><span class="c">// every rule, with the reason it failed when it fails</span>
+<span class="k">import</span> { verifyRegistration, requireValid } <span class="k">from</span> <span class="s">'bobquantum/verifier'</span>;
+
+<span class="k">const</span> report = verifyRegistration(input);
+<span class="fn">requireValid</span>(report);   <span class="c">// throws RuleError listing every failed rule</span>
+<span class="c">// report.mode     'guarded' | 'emergency'</span>
+<span class="c">// report.checks   [{ id, label, ok, severity, detail, bypassed? }]</span></code></pre>
+    </div>
+  </section>
+
+  <section class="section alt" id="start">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">06 — Quick start</p>
+        <h2>Register. Recover. Watch three attacks fail.</h2>
+        <p class="sec-lede">The whole thesis in one command: every rule that ran, the transaction size at each step, then a replay, a redirect and a stale intent — all rejected.</p>
+      </div>
+
+      <div class="start-grid">
+        <div class="reveal">
+          <div class="tabs" role="tablist" aria-label="Install method">
+            <button role="tab" id="tab-npm" aria-selected="true" aria-controls="panel-npm" class="tab">npm</button>
+            <button role="tab" id="tab-src" aria-selected="false" aria-controls="panel-src" class="tab">from source</button>
+          </div>
+
+          <div id="panel-npm" role="tabpanel" aria-labelledby="tab-npm">
+            <pre class="code"><code><span class="c"># prerelease line — the package is alpha</span>
+npm i bobquantum@alpha
+
+<span class="c"># no install needed for a look</span>
+npx bobquantum drill falcon-512</code></pre>
+          </div>
+
+          <div id="panel-src" role="tabpanel" aria-labelledby="tab-src" hidden>
+            <pre class="code"><code>git clone https://github.com/The-Sovereign-Protocol/bobquantum
+<span class="k">cd</span> bobquantum &amp;&amp; npm ci &amp;&amp; npm run build
+npx bobquantum drill falcon-512</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="term-bar"><i></i><i></i><i></i><span class="mono">bobquantum drill falcon-512</span></div>
+            <pre><code><span class="dim">── Drill · register falcon-512 on devnet ─────────────</span>
+authority    2wixmvPTudipZV56JHo2zPVpej7EhUYoc9LgZU32cYUK
+pq scheme    falcon-512
+program id   DuGc4wLZUHdbtrXt7wPHPsfDxrVhWdQsXLmHqvxeXwgy
+  [ <span class="g">ok</span> ] Domain separation
+  [ <span class="g">ok</span> ] Signed message matches the fields
+  [ <span class="g">ok</span> ] Current authority signed
+  [ <span class="g">ok</span> ] Proof of possession of the PQ key
+  [ <span class="g">ok</span> ] Intent is fresh
+  mode: guarded · all required rules passed
+  tx size    1793 B — requires transaction v1, 2291 B to spare
+
+<span class="dim">── Replay the same recovery ──────────────────────────</span>
+  <span class="r">rejected</span>: the slot is spent and the nonce is used
+<span class="dim">── What the rules catch ──────────────────────────────</span>
+redirect  <span class="r">rejected</span> by PQ recovery signature
+staleness <span class="r">rejected</span> by Intent is fresh</code></pre>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <p class="aside-label">Use it as a library</p>
+          <pre class="code tall"><code><span class="k">import</span> { ed25519 } <span class="k">from</span> <span class="s">'@noble/curves/ed25519.js'</span>;
+<span class="k">import</span> {
+  base58Encode, createProvider, encodeRegisterInstruction,
+  footprintFor, registerSlotMessage, transactionSize,
+} <span class="k">from</span> <span class="s">'bobquantum'</span>;
+
+<span class="k">const</span> provider = createProvider(<span class="s">'falcon-512'</span>);
+<span class="k">const</span> keys = provider.keygen();      <span class="c">// or keygen(seed) for a reproducible key</span>
+
+<span class="k">const</span> secret = ed25519.utils.randomSecretKey();
+<span class="k">const</span> authority = base58Encode(ed25519.getPublicKey(secret));
+<span class="k">const</span> now = Math.floor(Date.now() / <span class="n">1000</span>);
+
+<span class="k">const</span> message = registerSlotMessage({
+  cluster: <span class="s">'devnet'</span>, authority, scheme: <span class="s">'falcon-512'</span>,
+  publicKey: keys.publicKey, nonce: <span class="s">'00112233…cdef'</span>,
+  issuedAt: now, expiresAt: now + <span class="n">900</span>,
+});
+
+<span class="k">const</span> data = encodeRegisterInstruction({
+  scheme: <span class="s">'falcon-512'</span>, publicKey: keys.publicKey,
+  signature: provider.sign(<span class="k">new</span> TextEncoder().encode(message), keys.secretKey),
+  nonce: <span class="s">'00112233…cdef'</span>, issuedAt: now, expiresAt: now + <span class="n">900</span>,
+});
+
+console.log(transactionSize(data.length));  <span class="c">// 1805 → needs transaction v1</span></code></pre>
+          <p class="fine">The package holds no keys, signs no transactions and contacts no RPC. It produces bytes and verdicts; the caller signs and submits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cli">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">07 — CLI</p>
+        <h2>Everything it can do, from a terminal.</h2>
+      </div>
+
+      <div class="cli-grid">
+        <div class="cli-list reveal">
+          <button class="cli-cmd" data-cmd="drill falcon-512" aria-pressed="true"><span class="mono">drill</span><em>register, recover, then attack it</em></button>
+          <button class="cli-cmd" data-cmd="size" aria-pressed="false"><span class="mono">size</span><em>footprint table against both ceilings</em></button>
+          <button class="cli-cmd" data-cmd="schemes" aria-pressed="false"><span class="mono">schemes</span><em>every parameter set and its sizes</em></button>
+          <button class="cli-cmd" data-cmd="keygen falcon-512" aria-pressed="false"><span class="mono">keygen</span><em>a keypair, base58 public key</em></button>
+          <button class="cli-cmd" data-cmd="scan" aria-pressed="false"><span class="mono">scan</span><em>fleet readiness and migration order</em></button>
+          <button class="cli-cmd" data-cmd="stress" aria-pressed="false"><span class="mono">stress</span><em>what breaks when a scheme falls</em></button>
+        </div>
+        <div class="reveal">
+          <div class="terminal">
+            <div class="term-bar"><i></i><i></i><i></i><span class="mono" id="termTitle">$ npx bobquantum drill falcon-512</span></div>
+            <pre id="termOut"><code>Loading…</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="limits">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-num">08 — Limits</p>
+        <h2>What this is not.</h2>
+        <p class="sec-lede">An alpha package that tells you where it is weak is more useful than one that does not. These are the honest limits, and they are in <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/SECURITY.md" target="_blank" rel="noreferrer">SECURITY.md</a> too.</p>
+      </div>
+
+      <div class="limits-grid">
+        <article class="limit reveal"><h3>Unaudited, not deployed</h3><p>0.2.0-alpha.1. No on-chain program exists, and a green rule report is not a security guarantee. Do not protect assets you cannot afford to lose.</p></article>
+        <article class="limit reveal"><h3>Not a primitive</h3><p>Signatures come from <code>@noble/post-quantum</code>, Ed25519 from <code>@noble/curves</code>. A break in either is a break in this package.</p></article>
+        <article class="limit reveal"><h3>Not consensus</h3><p>The simulator is a rule harness: no fees, no rollback, no adversaries. It cannot tell you what the network will do.</p></article>
+        <article class="limit reveal"><h3>Falcon is the risky path</h3><p>Signing uses a floating-point FFT; the reference implementation is hard if not impossible to make constant-time.</p></article>
+        <article class="limit reveal"><h3>FN-DSA is not final</h3><p>The parameter sets may still change. Slots registered against today's Falcon may need re-registration.</p></article>
+        <article class="limit reveal"><h3>The rule set is ours</h3><p>Not the network's. Solana's native program may differ — see <code>docs/PROTOCOL.md</code> §7. The program id here is a deterministic placeholder.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <div class="sec-head reveal">
+        <p class="sec-num">09 — Questions</p>
+        <h2>Asked before adopting.</h2>
+      </div>
+
+      <div class="faq reveal">
+        <details>
+          <summary>Which scheme should I actually pick?</summary>
+          <p>If recovery has to fit a legacy transaction, Falcon-512 is the only option. If you want the NIST standard and can rely on transaction v1, ML-DSA-44 registers with 122 bytes to spare. If you want two independent assumptions, pair a lattice scheme with SLH-DSA — accepting that hash-based verification must be chunked.</p>
+        </details>
+        <details>
+          <summary>Does this package generate or hold my keys?</summary>
+          <p>It derives them, on the client, and returns <code>Uint8Array</code>s. It never stores, transmits or logs a secret. <code>keygen(seed)</code> is reproducible on purpose: a recovery key can be recomputed from a mnemonic instead of stored, so there is no extra secret to lose.</p>
+        </details>
+        <details>
+          <summary>Why not just wrap the signature library myself?</summary>
+          <p>You would have to get domain separation per standard, the Falcon framing convention, the intent encoding, the instruction layout, the account layout and the size verdicts right — and then keep them right. That is the package.</p>
+        </details>
+        <details>
+          <summary>Is there a CommonJS build?</summary>
+          <p>It is ESM-only. Node 20.19+ can <code>require()</code> an ES module directly, which the test suite checks; bundlers resolve the <code>exports</code> map. There is no dual build to keep in sync.</p>
+        </details>
+        <details>
+          <summary>What happens if a scheme is withdrawn?</summary>
+          <p>The verifier switches to <em>emergency</em> mode: only the PQ signature is accepted and the classical rule is reported as <code>bypassed</code>. Nothing is silently dropped, so an auditor can see exactly what was skipped and why.</p>
+        </details>
+        <details>
+          <summary>How do I report a vulnerability?</summary>
+          <p>Open a private security advisory on the repository — not a public issue. Include the version, a minimal reproduction and the impact. Never include seed phrases or funded keys.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-inner reveal">
+      <div>
+        <h2>The accounts that register today are the ones that recover.</h2>
+        <p>Install the alpha, run the drill, and read the protocol before you trust either.</p>
+      </div>
+      <div class="cta-actions">
+        <button class="primary-btn" data-copy="npm i bobquantum@alpha">npm i bobquantum@alpha
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
+        </button>
+        <a class="link-btn" href="https://github.com/The-Sovereign-Protocol/bobquantum" target="_blank" rel="noreferrer">Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2.6 27.4 9v14L16 29.4 4.6 23V9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="16" cy="16" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand-word">Bob<span>Quantum</span></span>
+      </a>
+      <p>Post-quantum readiness for Solana. Alpha, unaudited, MIT.</p>
+    </div>
+    <nav aria-label="Package">
+      <h3>Package</h3>
+      <a href="https://www.npmjs.com/package/bobquantum" target="_blank" rel="noreferrer">npm</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/LICENSE" target="_blank" rel="noreferrer">License</a>
+    </nav>
+    <nav aria-label="Documentation">
+      <h3>Docs</h3>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/docs/PROTOCOL.md" target="_blank" rel="noreferrer">Protocol v1</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/README.md" target="_blank" rel="noreferrer">README</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/blob/main/docs/PUBLISHING.md" target="_blank" rel="noreferrer">Publishing</a>
+      <a href="https://github.com/The-Sovereign-Protocol/bobquantum/security/advisories/new" target="_blank" rel="noreferrer">Report a vulnerability</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <span>© 2026 BobQuantum contributors</span>
+    <span class="mono">No primitive implemented here. No keys held. No RPC contacted.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
