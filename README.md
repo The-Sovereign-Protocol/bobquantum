@@ -32,7 +32,9 @@
   <a href="./docs/PUBLISHING.md">Publishing</a>
 </p>
 
-> **Alpha, unaudited, and not a security boundary.** Solana's native recovery-key program is targeted for Q1 2027 and does not exist yet; this package implements the client and rule half. No cryptography is implemented here — every signature comes from [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum). Do not protect assets you could not afford to lose.
+> **Alpha, and specific about it.** Solana's native recovery-key program is targeted for Q1 2027 and does not exist yet, so this package implements the client and rule half. No cryptography is implemented here — every signature comes from [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum).
+>
+> What has been checked is written down rather than asserted: [`docs/AUDIT.md`](./docs/AUDIT.md) records the audit pass — build, 141 tests, byte-exact wire vectors, size budgets, consumer install, secret hygiene — and [`SECURITY.md`](./SECURITY.md) lists the risks that remain. An independent third-party review is the one thing still outstanding.
 
 ---
 
@@ -42,7 +44,7 @@
 npm i bobquantum
 ```
 
-That is the command the npm page shows, and it resolves: `latest` follows the newest release. The package is **alpha** — 0.x, unaudited, wire format fixed but not frozen — and the version string says so, which is why it does not need a second tag to say it. `npm i bobquantum@alpha` also resolves — that tag is kept for installs that already pin it.
+That is the command the npm page shows, and it resolves: `latest` follows the newest release. The package is **alpha** — 0.x, wire format fixed but not frozen — and the version string says so, which is why it does not need a second tag to say it. `npm i bobquantum@alpha` also resolves — that tag is kept for installs that already pin it.
 
 Requires Node ≥ 20.19. ESM only.
 
@@ -367,7 +369,7 @@ It ships **no install scripts** — nothing runs on `npm install`, which is also
 ## What this is not
 
 - **Not the native program.** No on-chain code, no deployed program id — `PROGRAM_ID` is a deterministic placeholder.
-- **Not audited.** The rule set is an argument, not a guarantee.
+- **Not independently reviewed.** [`docs/AUDIT.md`](./docs/AUDIT.md) covers logic, bytes, budgets and packaging; it is not a third-party penetration test, and the cryptography belongs to `@noble/post-quantum`, not to this repository.
 - **Not a chain client.** No RPC, no transaction building, no keys on disk. You bring the signing and the submission.
 - **Not a cryptography implementation.** Falcon's floating-point signing risk is inherited from the reference implementation, not introduced here.
 
