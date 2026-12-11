@@ -34,10 +34,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
 
       - name: Upgrade npm
         run: npm install -g npm@12
+
+      # See bobquantum-publish.yml: an empty `_authToken` line from setup-node
+      # defeats the OIDC exchange.
+      - name: Leave .npmrc empty for OIDC
+        run: |
+          npm config delete //registry.npmjs.org/:_authToken || true
+          npm config delete always-auth || true
+          npm config set registry https://registry.npmjs.org/
 
       - name: Dist-tags
         env:
