@@ -1,0 +1,116 @@
+name: Publish bobquantum
+
+# Two ways in, both deliberate:
+#   - push a `v*` tag          → publishes that version under the dist-tag it deserves
+#                                 (prerelease → alpha, stable → latest)
+#   - run this workflow by hand → publishes the version in package.json, tag of your choice
+#
+# It never publishes on a branch push, never puts a prerelease on `latest`, and
+# never publishes without a green test suite. See docs/PUBLISHING.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "npm dist-tag (alpha/beta/next; latest only for a stable version)"
+        type: choice
+        options: [alpha, beta, next, latest]
+        default: alpha
+      dry_run:
+        description: "Dry run (pack and verify, publish nothing)"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write # provenance attestation + trusted publishing
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      # Node 22 ships npm 10, which predates trusted publishing and provenance
+      # refinements. Pinned to a major on purpose: `npm@latest` means a publish
+      # can change behaviour on a morning nobody touched the repo.
+      - name: Upgrade npm
+        run: npm install -g npm@11
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Verify the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$tag_version" ]; then
+            echo "::error::git tag $tag_version does not match package.json $version"
+            exit 1
+          fi
+          echo "publishing $version"
+
+      # One place decides the dist-tag, so the safety check and the publish
+      # command cannot disagree.
+      - name: Resolve dist-tag
+        id: dist
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="${{ inputs.tag }}"
+          if [ -z "$tag" ]; then
+            case "$version" in
+              *-*) tag=alpha ;;   # prerelease: never latest
+              *)   tag=latest ;;
+            esac
+          fi
+          case "$version" in
+            *-*)
+              if [ "$tag" = "latest" ]; then
+                echo "::error::$version is a prerelease; publishing it to latest would ship it to everyone who typed 'npm i bobquantum'"
+                exit 1
+              fi
+              ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist-tag: $tag"
+
+      - name: Pack (report what will ship)
+        run: npm run pack:check
+
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: npm publish --tag "${{ steps.dist.outputs.tag }}" --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # Trusted publishing (no long-lived token) is configured on npmjs.com after
+      # the first manual publish: package → Settings → Trusted publisher →
+      # GitHub Actions, repository The-Sovereign-Protocol/bobquantum, this
+      # workflow file. Once enabled, delete NPM_TOKEN above.
+
+      - name: Verify what landed
+        if: ${{ !inputs.dry_run }}
+        run: |
+          sleep 5
+          npm view bobquantum dist-tags
+          npm view bobquantum version

@@ -1,0 +1,85 @@
+name: CI
+
+# Runs on every branch push and every pull request. The publish workflow also
+# runs the suite, but a publish-only gate means a broken commit can sit on main
+# with a green-looking repo. This is the gate that is always on.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.19 is the floor declared in package.json engines.
+        node: ["20.19.0", "22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check, build and test
+        run: npm test
+
+      - name: Examples run end to end
+        if: matrix.node == '22'
+        run: npm run examples
+
+      - name: Packed tarball is what we think it is
+        if: matrix.node == '22'
+        run: npm run pack:check
+
+  consumer:
+    # The test that matters before a publish: install the packed tarball into an
+    # empty project, import every documented entry point, run the CLI.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci && npm run build && npm pack
+
+      - name: Install the tarball in a clean project
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/consumer && cd /tmp/consumer
+          npm init -y >/dev/null
+          node -e "const p=require('./package.json');p.type='module';require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))"
+          npm i "$GITHUB_WORKSPACE"/bobquantum-*.tgz
+          node --input-type=module -e "
+            import { createProvider, SCHEME_IDS } from 'bobquantum';
+            import { transactionFootprint } from 'bobquantum/solana';
+            const p = createProvider('falcon-512');
+            const k = p.keygen();
+            const msg = new TextEncoder().encode('ci');
+            const sig = p.sign(msg, k.secretKey);
+            if (!p.verify(sig, msg, k.publicKey)) throw new Error('self-verify failed');
+            if (p.verify(sig, new TextEncoder().encode('cI'), k.publicKey)) throw new Error('tampered verify passed');
+            if (SCHEME_IDS.length !== 7) throw new Error('scheme count drifted');
+            console.log('consumer ok', transactionFootprint(736).verdict);
+          "
+          npx --no-install bobquantum size falcon-512
